@@ -1,0 +1,23 @@
+/* efecto de la blanca: bola chica en la mesa y bola grande para poner el punto */
+#hud #spin{width:58px;height:58px;background-color:transparent;background-size:100% 100%;cursor:pointer;box-shadow:0 0 0 2px #0d0a06,0 0 0 5px #a87c34,0 0 0 6px #3a2609,0 4px 7px 5px #0008}
+#hud #spin i{width:13px;height:13px;left:50%;top:50%;margin:-6.5px 0 0 -6.5px;border:0;background:radial-gradient(circle at 36% 30%,#ff9a84,#e0301a 48%,#8a1006);box-shadow:0 0 0 1.5px #5a0a04,0 1px 2px #000a}
+#hud #spin.con{box-shadow:0 0 0 2px #0d0a06,0 0 0 5px #ffd866,0 0 0 6px #3a2609,0 0 14px 6px #ffae2a80}
+#hud #spin:active{transform:scale(.94)}
+#efe{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding-top:150px;background:radial-gradient(circle at 50% 58%,#050403a8,#050403e8);animation:ef-f .16s;touch-action:none}
+#efe[hidden]{display:none}
+@keyframes ef-f{from{opacity:0}}
+.efc{display:grid;justify-items:center;gap:16px;width:min(100%,340px);pointer-events:none}
+.efc>*{pointer-events:auto}
+#eft{display:grid;align-content:end;min-height:54px;font:400 28px/.95 var(--led);color:#ffe08a;text-align:center;text-shadow:0 0 12px #ff9a2a80,0 2px 0 #000}
+.efb{position:relative;width:min(66vw,44vh,270px);aspect-ratio:1;border-radius:50%;background:center/100% 100%;touch-action:none;cursor:grab;outline:0;filter:drop-shadow(0 16px 14px #000c);animation:ef-b .24s cubic-bezier(.3,1.4,.5,1)}
+@keyframes ef-b{from{transform:translate(-32vw,38vh) scale(.22)}}
+.efb::before{content:'';position:absolute;inset:-26%;z-index:-1;border-radius:50%}
+.efb:focus-visible{box-shadow:0 0 0 4px var(--pts)}
+.efl{position:absolute;inset:17%;border-radius:50%;border:1.5px dashed #6a5a3c80;background:linear-gradient(90deg,#0000 calc(50% - .75px),#6a5a3c59 calc(50% - .75px) calc(50% + .75px),#0000 calc(50% + .75px)),linear-gradient(#0000 calc(50% - .75px),#6a5a3c59 calc(50% - .75px) calc(50% + .75px),#0000 calc(50% + .75px));pointer-events:none}
+.efp{position:absolute;width:15%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 36% 28%,#ffb09c,#ea3a20 42%,#9a1408 88%);box-shadow:0 0 0 2px #5a0a04,0 3px 6px #0009;pointer-events:none;transition:scale .12s}
+.efb.mv .efp{scale:1.18;box-shadow:0 0 0 2px #5a0a04,0 0 0 7px #ff4a2a40,0 4px 8px #0009}
+#efd{min-height:44px;margin:0;font-size:17px;line-height:1.3;text-align:center;text-wrap:balance;color:#eadfbd;text-shadow:0 1px 2px #000}
+.efz{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;padding:0 6px}
+@media(min-aspect-ratio:23/20) and (max-height:560px){#efe{padding:8px}.efc{grid-template-columns:auto 230px;width:auto;column-gap:40px;align-items:center;gap:8px 40px}.efb{grid-row:1/4;width:min(68vh,270px)}}
+@media(max-height:660px) and (max-aspect-ratio:23/20){#efe{padding-top:120px}.efc{gap:11px}}
+@media(prefers-reduced-motion:reduce){#efe,.efb{animation:none}}

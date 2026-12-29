@@ -1,6 +1,6 @@
 # Pocket of Ruin
 
-Juego incremental roguelike de billar en 3D, en español. Tienes 7 tiros para llegar a la meta de cada mesa, y la tercera mesa de cada plazo es un duelo a 8 bolas contra un jefe.
+Juego incremental roguelike de billar en 3D, en español, inglés y portugués de Brasil. Tienes 7 tiros para llegar a la meta de cada mesa, y la tercera mesa de cada plazo es un duelo a 8 bolas contra un jefe.
 
 ## Cómo jugarlo en tu computador
 
@@ -21,6 +21,8 @@ Después entra en `http://localhost:8000`. Necesita internet, porque three.js y 
 | `cuartos/` | El cuarto de cada jefe |
 | `jefes/` | El cuerpo, la animación y los diálogos de cada jefe |
 | `a/` | Imágenes, música y sonidos |
+| `idioma.js`, `idiomas.js` | El selector de idioma y el diccionario (español, inglés, portugués) |
+| Otros `.js` y `.css` | Partes de la mesa, la tienda, el Cajero, la rockola y las animaciones |
 
 ## Jefes
 

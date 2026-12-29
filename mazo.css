@@ -1,0 +1,16 @@
+/* ============ TUS BOLAS: el mazo sobre el paño del taller ============ */
+.mz{display:grid;gap:9px}
+.mz .pano{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:5px 6px;padding:17px 16px 15px;border:12px solid #4a2413;border-image:none;border-radius:10px;background:radial-gradient(80% 70% at 50% 34%,#ffeeb030,#0000 62%,#0009),url(a/felt.webp) center/230% auto;box-shadow:inset 0 0 0 2px #0b0806,inset 0 10px 18px #000a,0 0 0 2px #0b0806,0 0 0 4px #b98d3e,0 9px 18px 3px #000c}
+.mz .bo{position:relative;min-height:62px;display:grid;place-items:center;padding:0;background:none;border:0;border-radius:50%}
+.mz .bo img{width:54px;height:54px;filter:drop-shadow(3px 7px 3px #000b);transition:transform .16s ease-out}
+.mz .bo.on img{transform:translateY(-6px) scale(1.12)}
+.mz .bo.on::after{content:'';position:absolute;inset:auto 0;top:50%;left:50%;width:62px;height:62px;margin:-37px 0 0 -31px;border-radius:50%;box-shadow:0 0 0 3px #ffd866,0 0 18px #ffb43080}
+.mz .bo i{position:absolute;right:0;bottom:-3px;padding:0 5px 1px;background:#0b0a08e8;border:1px solid #e8c14a;color:#ffd866;font:800 13px/1.25 'Roboto Condensed',sans-serif}
+.mz .bo.va{pointer-events:none}.mz .bo.va::before{content:'';width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#000 45%,#050403 60%,#6b4e1d 63%,#2a1a08 70%,#0000 72%)}
+.mz.cp .bo:not(.on) img{outline:2px dashed #ffd866c0;outline-offset:3px;border-radius:50%}
+.mz .que{display:flex;align-items:center;gap:12px;min-height:56px;padding:7px 11px;background:#0b0a08e0;border:2px solid #6b4e1d}.mz .que img{width:46px;height:46px;flex:none}.mz .que b{display:block;font-size:19px;color:#f3e6bf}.mz .que span b{display:inline;font-size:inherit;color:#ffe08a}.mz .que span{color:#cfc7a6;font-size:15px;line-height:1.25}
+.mz .acc{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.mz .acc .btn{min-height:64px;min-width:0;padding:4px 0;font-size:18px;display:grid;gap:0;align-content:center;justify-items:center}.mz .acc small{font:700 15px/1.1 'Roboto Condensed',sans-serif;display:inline-flex;align-items:center;gap:3px;color:#ffe08a;text-transform:none;letter-spacing:0}.mz .acc small svg{width:18px;height:18px}.mz .acc .btn:disabled small{color:inherit}
+.tabs img{width:28px;height:28px;filter:saturate(.35) brightness(.75)}.tabs .on img{filter:none}
+@media (min-width:700px){.mz{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.mz .lat{display:grid;gap:10px}}@media (max-width:699px){.mz .lat{display:grid;gap:10px}}
+@media (prefers-reduced-motion:reduce){.mz .bo img{transition:none}}
+@media (max-height:700px){#ov:has(.mz) .hd{padding-top:4px}#ov:has(.mz) .hd .sign{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;border:0}.mz .bo{min-height:54px}.mz .bo img{width:47px;height:47px}.mz .bo.on::after{width:54px;height:54px;margin:-33px 0 0 -27px}.mz .pano{padding:12px 14px 10px}}

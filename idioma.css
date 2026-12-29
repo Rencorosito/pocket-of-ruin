@@ -1,0 +1,11 @@
+/* textos que viven en el css o en una imagen */
+html:lang(en) .cop{background-image:url(a/bo_maq_en.webp)}
+html:lang(en) .cosa.mal::after{content:'Cursed'}
+html:lang(en) #hud #wh::after{content:'Fine'}html:lang(pt) #hud #wh::after{content:'Ajuste'}
+.dis i{font-style:normal}
+.set .seg button[lang]{white-space:nowrap}
+.lgi{position:absolute;z-index:3;left:var(--ml);top:calc(var(--mt) + 108px);width:46px;height:44px;border:2px solid #8d6b32;border-radius:4px;background:linear-gradient(#2a251b,#0d0b08);box-shadow:0 0 0 1px #0a0806,0 3px 5px #000a;color:#ffe08a;font:400 26px/1 var(--led)}
+.lgi:active{transform:translateY(2px)}
+.idi{display:grid;gap:12px;width:min(100%,320px);margin:0 auto}.idi button{min-height:62px;border:0 solid;border-image:url(a/mk_tecla.webp) 26 fill/13px/0 stretch;font:700 22px/1 'Roboto Condensed',sans-serif;color:#f6ebc8;text-shadow:0 1px 2px #000}.idi button.on{border-image-source:url(a/mk_teclar.webp)}
+@media(min-aspect-ratio:19/20){.lgi{top:calc(var(--mt) + 134px)}}
+@media(min-aspect-ratio:19/20) and (min-height:561px) and (min-width:1000px){.lgi{top:calc(var(--mt) + 230px);left:calc(var(--ml) + 18px)}}

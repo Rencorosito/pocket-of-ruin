@@ -1,0 +1,84 @@
+/* ============ EL CAJERO: ventanilla, mesas del plazo y cartel del jefe ============ */
+.caj{display:grid;gap:14px;min-width:0}
+.vent{position:relative;height:178px;margin:-6px -16px 0;overflow:hidden;isolation:isolate;background:radial-gradient(58% 86% at 36% 30%,#ffc86a45,#0000 72%),linear-gradient(#0000 40%,#050403b0),linear-gradient(#0b0a07a0,#0b0a0760),url(a/wall.webp) 30% 20%/520px auto;box-shadow:inset 0 9px 14px -4px #000,inset 0 -40px 30px -22px #000}
+/* reja de latón detrás de ella y arco de la ventanilla */
+.vent::before{content:'';position:absolute;inset:0 0 34px;z-index:-1;background:linear-gradient(#0a0805,#6b4e1d 2px,#c79a46 4px,#5a3f14 8px,#0a0805 10px) 0 24px/100% 11px no-repeat,repeating-linear-gradient(90deg,#0000 0 27px,#0a0805 27px 28px,#6e5120 28px 29.5px,#b98d3e 29.5px 31px,#4a340f 31px 33px,#0a0805 33px 34px);-webkit-mask:linear-gradient(90deg,#000 62%,#0006 82%);mask:linear-gradient(90deg,#000 62%,#0006 82%);opacity:.8}
+.vent::after{content:'';position:absolute;left:0;right:0;bottom:0;height:46px;z-index:-1;background:linear-gradient(#ffd98a30,#0000 30%),linear-gradient(#0000 20px,#0a0705 20px,#0a0705 22px,#0006 22px,#000c),linear-gradient(90deg,#0009,#0000 25% 60%,#0009),url(a/m_wood.webp) 0 0/420px auto;box-shadow:0 -1px 0 #e0ae62,0 -9px 16px #000a}
+.vent>img{position:absolute;left:2px;bottom:9px;width:min(62%,268px);max-height:160px;object-fit:contain;object-position:0 100%;filter:drop-shadow(0 5px 3px #000c) drop-shadow(0 0 1px #000);transform-origin:50% 100%;animation:cj-resp 4.6s ease-in-out infinite}
+.vent .bub{position:absolute;right:12px;top:17px;width:min(45%,250px);margin:0;padding:12px 13px 11px;background:linear-gradient(#ffffff0c,#0000 30%),#0b0a08f5;border:2px solid #b98d3e;outline:1px solid #000;box-shadow:0 5px 0 #0009;font-size:21px;line-height:1;color:#f6ecd0;text-wrap:pretty}
+.vent .bub::before{left:-9px;top:62%;width:13px;height:13px;border-color:#b98d3e;border-width:0 0 2px 2px;background:#0b0a08}
+@keyframes cj-resp{50%{transform:scaleY(1.012) rotate(.35deg)}}
+
+/* camino: la mesa que toca es una mesa de verdad y ocupa el doble */
+.caj .camino{gap:16px 14px;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);align-items:center}
+.caj .camino.m1{grid-template-columns:minmax(0,1fr) minmax(0,1.85fr)}.caj .camino.m2{grid-template-columns:1fr 1fr}
+.caj .camino li:not(.jf){--w:9px;gap:1px;min-height:112px;padding:calc(var(--w) + 9px) calc(var(--w) + 5px);border:0;border-radius:7px;isolation:isolate;background:linear-gradient(#ffffff26,#0000 9%,#0000 90%,#0008),url(a/m_wood.webp) 0 0/300px auto;box-shadow:0 0 0 2px #0b0806,0 6px 0 1px #1c1009,0 13px 16px 2px #000c}
+.caj .camino li:not(.jf)::before{content:'';position:absolute;inset:var(--w);z-index:-1;background:radial-gradient(75% 80% at 50% 36%,#ffeeb034,#0000 60%,#0009),url(a/felt.webp) center/210% auto;box-shadow:inset 0 0 0 2px #06140c,inset 0 5px 9px #000a}
+/* troneras */
+.caj .camino li:not(.jf)::after{--t:radial-gradient(circle,#050403 0 58%,#8a6426 62% 78%,#1a1006 82% 92%,#0000 96%);content:'';position:absolute;inset:2px;z-index:-1;background:var(--t) 0 0,var(--t) 50% -4px,var(--t) 100% 0,var(--t) 0 100%,var(--t) 50% calc(100% + 4px),var(--t) 100% 100%;background-size:var(--tr,16px) var(--tr,16px);background-repeat:no-repeat}
+.caj .camino li:not(.jf) b{font:800 17px/1.1 'Roboto Condensed',sans-serif;text-transform:uppercase;text-shadow:0 2px 2px #000}
+.caj .camino li:not(.jf) span{color:#e6dfc0;text-shadow:0 1px 2px #000}
+.caj .camino li:not(.jf) em{font-size:34px;line-height:.92;text-shadow:0 2px 0 #000}
+.caj .camino .aqui:not(.jf){--w:13px;--tr:25px;min-height:172px;box-shadow:0 0 0 2px #0b0806,0 0 0 4px #e8c14a,0 9px 0 3px #1c1009,0 0 34px #ffb4305c,0 18px 20px 3px #000c}
+.caj .camino .aqui:not(.jf) b{font-size:24px}.caj .camino .aqui:not(.jf) span{font-size:15px}
+.caj .camino .aqui:not(.jf) em{margin:2px 0 3px;padding:1px 13px 4px;background:#0a0907e0;box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px #6b4e1d,0 1px 0 #ffffff24;font-size:54px;line-height:.86;text-shadow:0 0 14px #ffae2a99}
+.caj .qd{gap:1px 2px;margin-top:5px;max-width:192px}.caj .qd img{width:21px;height:21px;filter:drop-shadow(1px 3px 1px #000b)}
+/* superada: apagada y con sello */
+.caj .camino .ya{opacity:1}.caj .camino .ya:not(.jf){background-color:#000;box-shadow:0 0 0 2px #0b0806,0 4px 0 1px #150c07,0 8px 10px #000a}
+.caj .camino .ya:not(.jf)::before{background:linear-gradient(#0a120dc4,#0a120dc4),url(a/felt.webp) center/210% auto}
+.caj .camino .ya:not(.jf) span{order:3;margin-top:5px;padding:2px 7px 3px;border:2px solid #8fdc8a;color:#a5eba0;background:#0a1a0ecc;font:800 14px/1.05 'Roboto Condensed',sans-serif;text-transform:uppercase;transform:rotate(-7deg);box-shadow:0 2px 3px #000a}
+.caj .camino .ya:not(.jf) em{color:#d7cfae}
+.caj .camino li:not(.ya):not(.aqui):not(.jf)::before{background:linear-gradient(#0a120d9c,#0a120d9c),url(a/felt.webp) center/210% auto}
+
+/* el jefe: cartel con su foco; él se sale del marco */
+.caj .camino .jf{grid-column:1/-1;grid-template-columns:128px minmax(0,1fr);gap:0 12px;min-height:126px;margin-top:16px;padding:12px 14px 12px 4px;overflow:visible;border:0;border-radius:0;align-items:center;background:none;isolation:isolate}
+.caj .jf::before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(48% 130% at 20% 40%,color-mix(in srgb,var(--z) 34%,#0000),#0000 74%),linear-gradient(90deg,#0a0706 0,#0a070699 45%,#0a0706d9),url(a/rust.webp) 0 0/300px auto;box-shadow:inset 0 0 0 2px #0a0806,inset 0 0 0 4px color-mix(in srgb,var(--z) 62%,#2a1c10),inset 0 -26px 26px -10px #000c,0 5px 0 #050403,0 12px 16px #000b}
+.caj .jf::after{display:none}.caj .jf>img:first-child{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);z-index:-1;opacity:.2;mix-blend-mode:screen}
+.caj .jf .jv{grid-column:1;grid-row:1/span 2;align-self:end;justify-self:center;width:152px;height:auto;max-height:none;margin:-34px -12px -12px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--z) 55%,#0000)) drop-shadow(0 3px 3px #000)}
+.caj .jf div{grid-column:2;gap:2px;min-width:0;width:100%}
+.caj .jf div b{order:1;font:800 30px/1 'Roboto Condensed',sans-serif;text-transform:uppercase;letter-spacing:-.01em;color:#fff3d6;text-shadow:0 1px 0 #d8c49a,0 2px 0 #8a6a3c,0 3px 0 #2a1c0c,0 5px 7px #000;overflow-wrap:anywhere}
+.caj .jf div span{order:2;font-size:15px;color:#e6dcbe}
+.caj .jf div span+span{justify-self:start;margin-top:4px;padding:2px 9px 3px;background:#0a0907;box-shadow:inset 0 0 0 1px #6b4e1d;color:#ffd35e;font:400 20px/1 var(--led)}
+.caj .jf em{grid-column:2;grid-row:1;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-bottom:5px;text-align:left;font-size:20px;line-height:1;color:color-mix(in srgb,var(--z) 55%,#fff)}
+.caj .jf .cal{flex-wrap:nowrap;margin:0}.caj .jf .cal svg{width:19px;height:19px}
+.caj .m2 .jf{order:-1;grid-template-columns:minmax(0,46%) minmax(0,1fr);min-height:178px;margin-top:22px;padding-top:14px}
+.caj .m2 .jf .jv{width:calc(100% + 34px);max-width:250px;margin:-40px -20px -12px -10px;animation:cj-resp 4.6s ease-in-out infinite}
+.caj .m2 .jf div b{font-size:clamp(30px,9vw,44px)}.caj .m2 .jf em{flex-wrap:wrap;justify-content:flex-start;gap:3px 8px;font-size:22px}.caj .m2 .jf .cal svg{width:24px;height:24px}.caj .m2 .jf div span+span{font-size:23px;margin-top:6px;padding:3px 8px 4px}
+.caj .m2.saldado .jf::before{filter:saturate(.35) brightness(.7)}.caj .m2.saldado .jv{filter:grayscale(.85) brightness(.55);animation:none}.caj .m2.saldado .jf em{color:#a5eba0}
+.caj .camino.m2 li:not(.jf){min-height:96px}
+
+/* la regla de la mesa, en su placa */
+.caj .regla{margin:0;padding:12px 14px 13px;border:0 solid;border-image:var(--acero-n);color:#e6dfc4;font-size:16px;line-height:1.3;text-wrap:pretty}
+/* recibo: sale de la ranura de la caja */
+.caj .rec{display:grid;justify-items:center;margin-top:2px;padding-bottom:8px}
+.caj .rec::before{content:'';width:min(100%,336px);height:15px;border-radius:8px;background:linear-gradient(#0000 4px,#020202 4px 10px,#0000 10px),linear-gradient(#77746a,#33322c 60%,#1c1b17);box-shadow:0 0 0 2px #0a0907,0 4px 5px #000a;position:relative;z-index:1}
+.caj .tkt{width:min(94%,310px);margin-top:-8px;padding:22px 18px 22px;transform:none;background:linear-gradient(#0008,#0000 16px),repeating-linear-gradient(#0000 0 23px,#7a5f3420 23px 24px),linear-gradient(96deg,#e3d5ab,#c6b484)}
+.caj .tkt b{font-size:17px;text-transform:uppercase;padding-bottom:7px;border-bottom-width:2px}.caj .tkt span:first-of-type{font-size:27px;color:#1f5a2a}
+#ov.in .caj>*{animation:inn .26s ease-out backwards}#ov.in .caj>:nth-child(2){animation-delay:.06s}#ov.in .caj>:nth-child(n+3){animation-delay:.12s}
+
+.caj .camino{min-width:0}
+@media(max-width:374px){.caj .qd img{width:18px;height:18px}.caj .camino .aqui:not(.jf) em{font-size:48px}.vent{height:166px}.vent .bub{font-size:19px;padding:10px 11px}.caj .jf .jv{width:138px}.caj .jf div b{font-size:27px}}
+/* acostado: ventanilla a la izquierda, mesas a la derecha */
+@media(min-aspect-ratio:1.15/1){.pg:has(.caj){max-width:960px}.caj{grid-template-columns:minmax(0,.82fr) minmax(0,1fr);align-items:start;gap:14px 18px}.caj .vent{margin:0;height:230px;box-shadow:0 0 0 2px #0a0806,inset 0 0 0 2px #6b4e1d,inset 0 -40px 30px -22px #000}.caj .camino{grid-column:2;grid-row:1/span 3}.caj .regla{grid-column:1}.caj .rec{grid-column:1}}
+
+@media(min-aspect-ratio:1.15/1) and (max-height:560px){.pg:has(.caj){gap:9px;padding-top:6px}.pg:has(.caj) .hd{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:0}.pg:has(.caj) .hd .sign{margin:0}.pg:has(.caj) .sign::before,.pg:has(.caj) .sign::after{display:none}.caj .vent{height:176px}.caj .camino .aqui:not(.jf){min-height:160px}.caj .m2 .jf{margin-top:4px;min-height:160px}.caj .m2 .jf .jv{margin-top:-16px}.caj .qd{max-width:none}}
+
+/* ============ ¿DOBLAS?: la apuesta está puesta sobre la barra ============ */
+#ov.apu{background:linear-gradient(#0000 54%,#0a0706c8 66%,#0a0706f5 76%)}
+.ap{gap:0;padding:0 14px 2px}
+.ap h2{align-self:center;position:relative;margin:0;padding:15px 26px 12px;border:0 solid;border-image:var(--plate);font:400 44px/.8 var(--led);-webkit-text-stroke:1px currentColor;text-transform:uppercase;letter-spacing:.03em;color:#ff9a78;text-shadow:0 0 16px #ff4a2a,0 0 3px #ff6a4a,0 3px 0 #3a0c06;filter:drop-shadow(0 6px 5px #000b)}
+.ap .lbv{inset:auto;position:relative;margin:auto 0 0;min-height:0;padding:19px 20px 15px;background:#0b0a08f2}.ap .lbv p{font-size:21px;min-height:22px}
+.apg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);align-items:stretch;gap:10px;margin-top:10px}
+.apg>div{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;padding:10px 8px 10px;text-align:center;box-shadow:inset 0 0 0 2px #0a0806,inset 0 3px 0 2px #ffffff22,0 5px 0 #050403}
+.apg span{font-size:17px;font-weight:700;color:#fff0cd}.apg b{font:400 var(--fz,46px)/.86 var(--led);white-space:nowrap}.apg small{font-size:15px;line-height:1.2;font-weight:600}
+.apg .se{background:linear-gradient(#ffffff16,#0000 34%,#0006),linear-gradient(#5a4214,#33240a)}.apg .se b{color:#ffd35e}.apg .se small{color:#f0e2b8}
+.apg .ri{background:radial-gradient(90% 80% at 50% 28%,#3f8a4466,#0000),linear-gradient(#ffffff16,#0000 34%,#0006),linear-gradient(#173a20 0 62%,#5a140c 62%);grid-template-rows:auto 1fr auto;padding-bottom:0}
+.apg .ri b{font-size:calc(var(--fz,46px)*1.16);color:#a5f09e;text-shadow:0 0 18px #4ad04a88}
+.apg .ri small{align-self:stretch;display:flex;justify-content:center;align-items:center;gap:6px;width:calc(100% + 12px);margin-top:7px;padding:5px 4px 7px;background:#6e1a10;box-shadow:inset 0 2px 0 #0008;color:#ffe6d2;font-size:16px}.apg .ri small b{font-size:27px;color:#ffb49c;text-shadow:none}
+.apn{margin:9px 2px 0;font-size:15px;line-height:1.3;text-align:center;text-wrap:pretty;color:#efe5c8}.apn+.apn{margin-top:2px;color:#d8cfae}
+.ap .cant2{width:calc(100% + 28px);margin:-6px -14px 0;height:36vh;object-fit:cover;object-position:52% 0;-webkit-mask:linear-gradient(#000 80%,#0000);mask:linear-gradient(#000 80%,#0000)}
+#ov.in .ap>*{animation:dl-sube .3s ease-out backwards}#ov.in .ap h2{animation:colg 1.9s cubic-bezier(.3,0,.4,1) backwards;transform-origin:50% -40px}#ov.in .apg{animation-delay:.12s}
+@media(max-height:680px) and (max-aspect-ratio:1.15/1){.ap h2{font-size:36px;padding:12px 20px 10px}.ap .lbv p{font-size:20px}.apg{--fz:40px;margin-top:9px}.apn{font-size:15px;margin-top:8px}}
+@media(min-aspect-ratio:1.15/1){#ov.apu{background:linear-gradient(90deg,#0000 42%,#0a0706e6 56%)}#ov.bar3.apu .ap{display:flex;gap:0;align-items:stretch;width:50%;max-width:560px;align-self:flex-end;justify-content:center}#ov.apu .bar{width:50%;max-width:560px;align-self:flex-end;background:none;padding-top:10px}.ap h2{position:fixed;left:18px;top:0;font-size:34px;padding:12px 18px 10px}.ap .lbv{margin-top:16px;padding:20px 18px 14px;flex:none}.ap .lbv p{font-size:20px}.apg{margin-top:9px;--fz:40px}.apg>div{padding-top:8px}.apn{margin-top:7px;font-size:15px;line-height:1.2}.ap .cant2{display:none}}
+@media(prefers-reduced-motion:reduce){.vent>img,.caj .jv,#ov.in .caj>*,#ov.in .ap>*,#ov.in .ap h2{animation:none!important}}
+#ov.still .vent>img,#ov.still .caj .jv{animation:none!important}
