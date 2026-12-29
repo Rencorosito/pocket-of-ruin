@@ -4,32 +4,32 @@
 const B=BAR,clamp=(x,a,b)=>x<a?a:x>b?b:x;
 // ---- lo que dice por su cuenta. t = texto, g = gesto, si = cuándo vale (d: datos del momento)
 B.lineas=[
- {t:'¿Juegas o vienes a calentar el banco?',g:'encoge'},
- {t:'Los tacos no muerden. Casi ninguno.',g:'ofrece'},
- {t:'¿Esa tiza? Antes tenía nombre y apellido.',g:'golpea'},
- {t:'La tercera mesa siempre tiene dueño.',g:'golpea'},
- {t:'Los jefes no hacen trampa. Cambian las reglas.',g:'encoge'},
- {t:'La 8 va al final. Siempre hay alguien con prisa.',g:'golpea'},
- {t:'No me mires así. Yo no inventé los plazos.',g:'encoge'},
- {t:'La deuda no duerme. Yo sí, a ratos. No se lo cuentes.',g:'ojo'},
- {t:'Paga el plazo y hablamos. Si no, habla la prensa.',g:'senala'},
- {t:'Tómate tu tiempo. El plazo no lo hará.',g:'ofrece'},
- {t:'Racha larga, deuda corta. No tiene más ciencia.',g:'golpea'},
- {t:'No acepto propinas. Tampoco excusas.',g:'pecho'},
- {t:'Limpio la barra. Las manchas prefieren quedarse.',g:'golpea'},
- {t:'¿Guardando tizas? Allá abajo nadie se jubila.',g:'encoge'},
- {t:'Tu frasco ya no da más. Vacíalo antes de que hable.',g:'senala',si:d=>d.polvo>=.95},
- {t:'Frasco lleno. La sala dejó de contar por ti.',g:'ofrece',si:d=>d.polvo>=.95},
- {t:'Tu sala sigue juntando polvo. Yo también.',g:'pecho',si:d=>d.polvo>.35&&d.polvo<.95},
- {t:'Cara nueva. La Ayuda está en la barra, sin cargo.',g:'ofrece',si:d=>d.nuevo},
- {t:'Primera vez, ¿no? Dale a Jugar. Yo te veo bajar.',g:'senala',si:d=>d.nuevo},
- {t:'Volviste. Tu silla todavía está tibia.',g:'ofrece',si:d=>!d.nuevo&&d.rato<90},
- {t:'Vuelves mucho para alguien que debe tanto.',g:'senala',si:d=>!d.nuevo},
- {t:'Dejaste una mesa a medias. Ella se acuerda.',g:'golpea',si:d=>d.partida},
- {t:'Tu deuda sigue abajo. Pregunta por ti.',g:'senala',si:d=>d.partida},
- {t:'Llevas rato mirando. Las bolas no bajan solas.',g:'senala',si:d=>d.rato>60},
- {t:'Si te vas a quedar, al menos mira los tacos.',g:'ofrece',si:d=>d.rato>75}];
-const GRACIAS='Polvo recogido. Cuéntalo; yo ya lo conté.';
+ {t:$L('¿Juegas o vienes a calentar el banco?'),g:'encoge'},
+ {t:$L('Los tacos no muerden. Casi ninguno.'),g:'ofrece'},
+ {t:$L('¿Esa tiza? Antes tenía nombre y apellido.'),g:'golpea'},
+ {t:$L('La tercera mesa siempre tiene dueño.'),g:'golpea'},
+ {t:$L('Los jefes no hacen trampa. Cambian las reglas.'),g:'encoge'},
+ {t:$L('La 8 va al final. Siempre hay alguien con prisa.'),g:'golpea'},
+ {t:$L('No me mires así. Yo no inventé los plazos.'),g:'encoge'},
+ {t:$L('La deuda no duerme. Yo sí, a ratos. No se lo cuentes.'),g:'ojo'},
+ {t:$L('Paga el plazo y hablamos. Si no, habla la prensa.'),g:'senala'},
+ {t:$L('Tómate tu tiempo. El plazo no lo hará.'),g:'ofrece'},
+ {t:$L('Racha larga, deuda corta. No tiene más ciencia.'),g:'golpea'},
+ {t:$L('No acepto propinas. Tampoco excusas.'),g:'pecho'},
+ {t:$L('Limpio la barra. Las manchas prefieren quedarse.'),g:'golpea'},
+ {t:$L('¿Guardando tizas? Allá abajo nadie se jubila.'),g:'encoge'},
+ {t:$L('Tu frasco ya no da más. Vacíalo antes de que hable.'),g:'senala',si:d=>d.polvo>=.95},
+ {t:$L('Frasco lleno. La sala dejó de contar por ti.'),g:'ofrece',si:d=>d.polvo>=.95},
+ {t:$L('Tu sala sigue juntando polvo. Yo también.'),g:'pecho',si:d=>d.polvo>.35&&d.polvo<.95},
+ {t:$L('Cara nueva. La Ayuda está en la barra, sin cargo.'),g:'ofrece',si:d=>d.nuevo},
+ {t:$L('Primera vez, ¿no? Dale a Jugar. Yo te veo bajar.'),g:'senala',si:d=>d.nuevo},
+ {t:$L('Volviste. Tu silla todavía está tibia.'),g:'ofrece',si:d=>!d.nuevo&&d.rato<90},
+ {t:$L('Vuelves mucho para alguien que debe tanto.'),g:'senala',si:d=>!d.nuevo},
+ {t:$L('Dejaste una mesa a medias. Ella se acuerda.'),g:'golpea',si:d=>d.partida},
+ {t:$L('Tu deuda sigue abajo. Pregunta por ti.'),g:'senala',si:d=>d.partida},
+ {t:$L('Llevas rato mirando. Las bolas no bajan solas.'),g:'senala',si:d=>d.rato>60},
+ {t:$L('Si te vas a quedar, al menos mira los tacos.'),g:'ofrece',si:d=>d.rato>75}];
+const GRACIAS=$L('Polvo recogido. Cuéntalo; yo ya lo conté.');
 
 let h,dato=null;
 // ---- resortes: siguen al objetivo sin saltos (amortiguado justo, exacto para cualquier dt)

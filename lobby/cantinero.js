@@ -146,7 +146,7 @@ arma(h_){h=h_;T=h.THREE;const B=h.BAR,R=B.rig(),C=B.CUERPO,az=h.azar;
  tubo(L,[[0,-.06,-.075,.034,.018],[0,-.17,-.09,.014,.01]],5,[0,0,1],ZL);
  pon(R.torso,L,MH)}
  // =============== MANDIL ===============
- {const L=[],fi=[[.288,.092,.110],[.245,.103,.117],[.18,.118,.121],[.11,.135,.118],[.06,.146,.108],[.022,.143,.098],[-.03,.158,.112],[-.12,.176,.128],[-.25,.19,.136]],nc=6;
+ if(!B.sinRopa){const L=[],fi=[[.288,.092,.110],[.245,.103,.117],[.18,.118,.121],[.11,.135,.118],[.06,.146,.108],[.022,.143,.098],[-.03,.158,.112],[-.12,.176,.128],[-.25,.19,.136]],nc=6;
  const zA=(x,hw,zf,y)=>{const a=x/(hw*1.16);return zf*Math.sqrt(Math.max(0,1-a*a))*(1)+(y<0?Math.sin(x*62+y*9)*.006:Math.sin(x*40+y*30)*.0018)},su=(r,c,d)=>{const[y,hw,zf]=fi[r],x=(c/nc*2-1)*hw;return[x*(1-d*.03),y,zA(x,hw,zf,y)-d*.008]};
  for(let r=0;r<fi.length-1;r++)for(let c=0;c<nc;c++){const q=[su(r,c,0),su(r,c+1,0),su(r+1,c+1,0),su(r+1,c,0)],b=[su(r,c,1),su(r,c+1,1),su(r+1,c+1,1),su(r+1,c,1)],ce=[0,q[0][1],-.3];poli(L,q,p=>KA(p[0],p[1]),ce);poli(L,b,()=>KR(.5,.5),ce,1);
   if(c==0)poli(L,[q[0],q[3],b[3],b[0]],()=>KR(.5,.5),[0,q[0][1],.05]);if(c==nc-1)poli(L,[q[1],q[2],b[2],b[1]],()=>KR(.5,.5),[0,q[0][1],.05]);if(r==0)poli(L,[q[0],q[1],b[1],b[0]],()=>KC(.05,.5),[0,.1,.05])}
@@ -164,7 +164,7 @@ arma(h_){h=h_;T=h.THREE;const B=h.BAR,R=B.rig(),C=B.CUERPO,az=h.azar;
   const bx=x=>-.098+x*.076,by=y=>.075+y*.062,bz=(x,y,o)=>{const X_=bx(x),Y=by(y);return zA(X_,.135,.119,Y)+o},gx=2;for(let i=0;i<gx;i++){const x0=i/gx,x1=(i+1)/gx,ab=.010,A=[[bx(x0),by(1),bz(x0,1,ab)],[bx(x1),by(1),bz(x1,1,ab)],[bx(x1),by(0),bz(x1,0,.005)],[bx(x0),by(0),bz(x0,0,.005)]],F=A.map(p=>[p[0],p[1],p[2]-.012]),ce=[bx(.5),by(.5),0];poli(Q,A,p=>KB((p[0]-bx(0))/.076,(p[1]-by(0))/.062),ce);poli(Q,[A[0],A[1],F[1],F[0]],()=>KR(.5,.5),[0,0,.1]);poli(Q,[A[3],A[2],F[2],F[3]],()=>KR(.5,.5),[0,1,.1]);if(!i)poli(Q,[A[0],A[3],F[3],F[0]],()=>KR(.5,.5),ce);if(i==gx-1)poli(Q,[A[1],A[2],F[2],F[1]],()=>KR(.5,.5),[-.3,.1,.1])}
   pon(R.torso,Q,MC)}}
  // =============== BOMBÍN ===============
- {const L=[],n=12,dy=-.034,cz=.002,ZF=zona(64,0,0,64,32),ZB=zona(64,0,32,64,10),ZA=zona(64,0,43,64,10),ZI=zona(64,0,55,64,8);
+ if(!B.sinRopa){const L=[],n=12,dy=-.034,cz=.002,ZF=zona(64,0,0,64,32),ZB=zona(64,0,32,64,10),ZA=zona(64,0,43,64,10),ZI=zona(64,0,55,64,8);
  const an=(i,rx,rz,y,al=0)=>{const a=i/n*6.2832,s=Math.sin(a),c=Math.cos(a);return[s*rx,y+dy+al*(s*s*.030-c*c*.006),c*rz+cz]};
  // copa: del borde a la punta. cinta en los dos primeros anillos
  const an_=[[.138,.148,.0,ZB,0],[.139,.149,.034,ZB,1],[.136,.146,.036,ZF,0],[.140,.150,.085,ZF,.3],[.128,.137,.132,ZF,.6],[.095,.102,.168,ZF,.82],[.048,.052,.186,ZF,.95]];
