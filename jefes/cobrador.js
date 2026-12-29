@@ -95,7 +95,7 @@ function cuerpo(h_,R){h=h_;T=h.THREE;B={};const az=h.azar,M=R.M;
   // billete
   llena(68,226,40,20,(x,y)=>{const e=Math.min(x,y,39-x,19-y);let c=e<1?[60,84,52]:e<2?[196,206,160]:[122,158,100].map(v=>v+n(x,y,1)*10);const r=Math.hypot((x-19.5)/1.15,y-9.5);if(r<6)c=[206,214,168];if(r<4.2)c=[84,112,70];return c});
   // papel del embargo
-  g.fillStyle='#8f7f58';g.fillRect(112,200,64,48);g.fillStyle='#4a3c26';for(let y=0;y<4;y++)g.fillRect(118,205+y*4,40-(y*13%17),1);g.save();g.translate(144,230);g.rotate(-.14);g.strokeStyle=g.fillStyle='#a01008';g.lineWidth=2;g.strokeRect(-28,-9,56,18);g.font='bold 12px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('EMBARGO',0,1,52);g.restore();
+  g.fillStyle='#8f7f58';g.fillRect(112,200,64,48);g.fillStyle='#4a3c26';for(let y=0;y<4;y++)g.fillRect(118,205+y*4,40-(y*13%17),1);g.save();g.translate(144,230);g.rotate(-.14);g.strokeStyle=g.fillStyle='#a01008';g.lineWidth=2;g.strokeRect(-28,-9,56,18);g.font='bold 12px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText($L('EMBARGO'),0,1,52);g.restore();
   llena(180,200,16,16,(x,y)=>[122,46,30].map(v=>v+n(x,y,2)*10));                                 // madera del sello
  });
  const z=(...a)=>zona(256,...a),TA=z(0,0,128,128),TB=z(0,128,64,96),TP=z(64,128,48,64),TC=z(112,128,16,16),TF=z(112,146,16,16),TK=z(112,164,16,28),TS=z(130,128,64,64),TV=z(196,128,48,12),TW=z(196,142,48,10),TI=z(196,154,16,16),TL=z(0,226,48,30),TT_=z(50,226,16,16),T$=z(68,226,40,20),TE=z(112,200,64,48),TM=z(180,200,16,16),TN=(x,y)=>[(128+cl(FXx(x),.5,95.5))/256,1-cl(FYy(y),.5,127.5)/256];
@@ -351,23 +351,23 @@ al(t,dt,E,P,R){const B=R.B,tw=su(E.tiro),d=Math.min(dt,.05);
  // ojos: laten, parpadean apagándose y se encienden cuando cobra
  E.pn=E.pn||t+2;let o=E.ojo*(1+Math.sin(t*2.3)*.05);if(!E.quieto){if(t>E.pn+.16)E.pn=t+2.5+Math.random()*4;else if(t>E.pn)o*=.12}B.ojos.forEach(g=>g.scale.set(Math.max(.3,Math.min(o,1.2)),o,1))},
 frases:{
- entra:['Vengo por lo mío. Con intereses.','Tu deuda y yo llegamos juntos.','Buenas noches. Traje la cuenta.','Tu firma tiembla, pero sirve.'],
- metes:['Eso lo anoto. En lápiz.','Un abono. Qué detalle.','Bien. Todavía no alcanza.','Pagos chicos, memoria larga.','No sonrías. Es un anticipo.','Hoy sí viniste a pagar.','Esa bola estaba a mi nombre.','Disfrútala. Se deprecia.'],
- metesVarias:['¿De dónde sacaste tanto?','Eso es liquidar por adelantado.','Voy a necesitar otra hoja.','Tanta suerte paga impuesto.'],
- fallas:['Tiro sin bola. Recargo por mora.','Fallar también se factura.','El paño no acepta excusas.','Gracias por tu aporte.','Mi parte, por favor. En billetes.','Otra cuota por mirar.','Cada error tuyo me compra un botón.','Sigue así y me jubilo.'],
- falta:['Falta. Léete la letra chica.','Eso está en la cláusula nueve.','Incumplimiento de contrato.','Tu falta, mi comisión.'],
- blanca:['Hundiste la blanca. Qué generosidad.','Eso no salda nada. Lo empeora.','Hasta la blanca huye de tu deuda.','La blanca no es forma de pago.'],
- tuOcho:['Solo te queda la ocho. Tiembla.','La última cuota es la más cara.','A esa firma siempre le tiembla el pulso.'],
- suTurno:['Permíteme. Voy a ejecutar.','Mi turno. Tinta fresca.','Ahora cobro yo.','Firmo aquí, aquí y allá.','Aparta. Esto es un trámite.','Le pego fuerte. Así se cobra.','Veamos qué te puedo quitar.'],
- mete:['Cobrado.','Una menos en mi lista.','Eso cubre los gastos de envío.','Firmado y sellado.','Así suena un pago puntual.','Archivada. Siguiente.','Yo nunca perdono una bola.'],
- falla:['Error de imprenta.','La pluma está seca.','Queda pendiente. Como tú.','Lo paso a cuenta nueva.','No se lo digas a la gerencia.','Redondeo a mi favor.','Esa bola pidió prórroga.'],
- suFalta:['Eso no consta en actas.','Tacha eso. Yo no firmé.','Una errata. Nada más.'],
- suOcho:['Falta la ocho y cierro tu carpeta.','Último sello y nos despedimos.','Ve buscando un aval.'],
- jugada:['Embargo. Por ahí ya no pasas.','Sello, firma y clausura.','Queda retenido. Pide cita.','Por orden de mi propia firma.'],
- fase2:['Subió la tasa. Lee la letra chica.','Se acabó el plazo amable.','Del diez al veinticinco. Es la mora.'],
- quiebra:['¿Bolsillos vacíos? ¿Los míos?','Cuarenta años cobrando para esto.','No tengo ni para la tinta.'],
- gana:['Cuenta cerrada. Contigo adentro.','Todo tuyo ahora es mío. Firma aquí.','Un placer hacer negocios contigo.'],
- pierde:['Deuda saldada. Qué palabra tan fea.','Te doy recibo. Nunca di uno.','Y yo todavía debo lo mismo.'],
- ocio:['Tómate tu tiempo. Corre por hora.','El reloj también cobra.','Yo fui el primero en no pagar.','Tengo tu nombre subrayado.','¿Esa bola tiene garantía?','Me gusta tu abrigo. Lo tasaré.','El silencio genera intereses.','Cuarenta años y nadie da propina.']}
+ entra:[$L('Vengo por lo mío. Con intereses.'),$L('Tu deuda y yo llegamos juntos.'),$L('Buenas noches. Traje la cuenta.'),$L('Tu firma tiembla, pero sirve.')],
+ metes:[$L('Eso lo anoto. En lápiz.'),$L('Un abono. Qué detalle.'),$L('Bien. Todavía no alcanza.'),$L('Pagos chicos, memoria larga.'),$L('No sonrías. Es un anticipo.'),$L('Hoy sí viniste a pagar.'),$L('Esa bola estaba a mi nombre.'),$L('Disfrútala. Se deprecia.')],
+ metesVarias:[$L('¿De dónde sacaste tanto?'),$L('Eso es liquidar por adelantado.'),$L('Voy a necesitar otra hoja.'),$L('Tanta suerte paga impuesto.')],
+ fallas:[$L('Tiro sin bola. Recargo por mora.'),$L('Fallar también se factura.'),$L('El paño no acepta excusas.'),$L('Gracias por tu aporte.'),$L('Mi parte, por favor. En billetes.'),$L('Otra cuota por mirar.'),$L('Cada error tuyo me compra un botón.'),$L('Sigue así y me jubilo.')],
+ falta:[$L('Falta. Léete la letra chica.'),$L('Eso está en la cláusula nueve.'),$L('Incumplimiento de contrato.'),$L('Tu falta, mi comisión.')],
+ blanca:[$L('Hundiste la blanca. Qué generosidad.'),$L('Eso no salda nada. Lo empeora.'),$L('Hasta la blanca huye de tu deuda.'),$L('La blanca no es forma de pago.')],
+ tuOcho:[$L('Solo te queda la ocho. Tiembla.'),$L('La última cuota es la más cara.'),$L('A esa firma siempre le tiembla el pulso.')],
+ suTurno:[$L('Permíteme. Voy a ejecutar.'),$L('Mi turno. Tinta fresca.'),$L('Ahora cobro yo.'),$L('Firmo aquí, aquí y allá.'),$L('Aparta. Esto es un trámite.'),$L('Le pego fuerte. Así se cobra.'),$L('Veamos qué te puedo quitar.')],
+ mete:[$L('Cobrado.'),$L('Una menos en mi lista.'),$L('Eso cubre los gastos de envío.'),$L('Firmado y sellado.'),$L('Así suena un pago puntual.'),$L('Archivada. Siguiente.'),$L('Yo nunca perdono una bola.')],
+ falla:[$L('Error de imprenta.'),$L('La pluma está seca.'),$L('Queda pendiente. Como tú.'),$L('Lo paso a cuenta nueva.'),$L('No se lo digas a la gerencia.'),$L('Redondeo a mi favor.'),$L('Esa bola pidió prórroga.')],
+ suFalta:[$L('Eso no consta en actas.'),$L('Tacha eso. Yo no firmé.'),$L('Una errata. Nada más.')],
+ suOcho:[$L('Falta la ocho y cierro tu carpeta.'),$L('Último sello y nos despedimos.'),$L('Ve buscando un aval.')],
+ jugada:[$L('Embargo. Por ahí ya no pasas.'),$L('Sello, firma y clausura.'),$L('Queda retenido. Pide cita.'),$L('Por orden de mi propia firma.')],
+ fase2:[$L('Subió la tasa. Lee la letra chica.'),$L('Se acabó el plazo amable.'),$L('Del diez al veinticinco. Es la mora.')],
+ quiebra:[$L('¿Bolsillos vacíos? ¿Los míos?'),$L('Cuarenta años cobrando para esto.'),$L('No tengo ni para la tinta.')],
+ gana:[$L('Cuenta cerrada. Contigo adentro.'),$L('Todo tuyo ahora es mío. Firma aquí.'),$L('Un placer hacer negocios contigo.')],
+ pierde:[$L('Deuda saldada. Qué palabra tan fea.'),$L('Te doy recibo. Nunca di uno.'),$L('Y yo todavía debo lo mismo.')],
+ ocio:[$L('Tómate tu tiempo. Corre por hora.'),$L('El reloj también cobra.'),$L('Yo fui el primero en no pagar.'),$L('Tengo tu nombre subrayado.'),$L('¿Esa bola tiene garantía?'),$L('Me gusta tu abrigo. Lo tasaré.'),$L('El silencio genera intereses.'),$L('Cuarenta años y nadie da propina.')]}
 };
 }

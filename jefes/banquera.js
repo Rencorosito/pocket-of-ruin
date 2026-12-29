@@ -48,7 +48,7 @@ function cuerpo(h,R){
   pin(g,64,64,32,32,(x,y)=>{const r=Math.hypot(x-16,y-16);return r>13?[150,104,44]:Math.abs(x-16)<2&&Math.abs(y-16)<7?[50,34,26]:[196,180,140]});pin(g,96,64,32,32,(x,y)=>[122,48,30].map(v=>v+n(x,y,2)*12))});
  // letrero: tres banderas arriba y el total abajo
  const cv=document.createElement('canvas');cv.width=96;cv.height=64;const cg=cv.getContext('2d'),Tl=new T.CanvasTexture(cv);Tl.encoding=T.sRGBEncoding;Tl.magFilter=T.NearestFilter;
- const letrero=(a,b)=>{cg.fillStyle='#efe2ba';cg.fillRect(0,0,96,36);cg.fillStyle='#7a1a14';cg.font='bold 34px "Roboto Condensed",Arial,sans-serif';cg.textAlign='center';cg.textBaseline='middle';for(let i=0;i<3;i++)cg.fillText(a[i]||'',16+i*32,20);cg.fillStyle='#10201a';cg.fillRect(0,36,96,28);cg.fillStyle='#ffcf5a';cg.font='bold 19px "Roboto Condensed",Arial,sans-serif';cg.fillText(b,48,55);Tl.needsUpdate=true};letrero('½X','DEBES');
+ const letrero=(a,b)=>{cg.fillStyle='#efe2ba';cg.fillRect(0,0,96,36);cg.fillStyle='#7a1a14';cg.font='bold 34px "Roboto Condensed",Arial,sans-serif';cg.textAlign='center';cg.textBaseline='middle';for(let i=0;i<3;i++)cg.fillText(a[i]||'',16+i*32,20);cg.fillStyle='#10201a';cg.fillRect(0,36,96,28);cg.fillStyle='#ffcf5a';cg.font='bold 19px "Roboto Condensed",Arial,sans-serif';cg.fillText(b,48,55);Tl.needsUpdate=true};letrero('½X',$L('DEBES'));
  const mats={tela:h.mat('ba_tela',{map:Ttela,side:T.DoubleSide,roughness:.95}),piel:h.mat('ba_piel',{map:Tpiel,roughness:.7}),laton:h.mat('ba_laton',{map:Tlat,roughness:.5,metalness:.4,envMapIntensity:.9,emissive:'#3a2408',emissiveIntensity:.35}),letra:new T.MeshBasicMaterial({map:Tl,color:'#c8bda8'})};
  const zo=(W,H,x,y,w,a)=>(u,v)=>[(x+.5+cl(u)*(w-1))/W,1-(y+.5+(1-cl(v))*(a-1))/H];
  const Z={lino:zo(256,256,0,0,128,96),chal:zo(256,256,128,0,128,96),tun:zo(256,256,0,96,192,160),man:zo(256,256,192,96,64,80),cue:zo(256,256,192,176,64,40),osc:zo(256,256,192,216,64,40),
@@ -194,9 +194,9 @@ const risa=(P,k,w,f=30)=>{const a=Math.abs(Math.sin(k*f));P.boca=Math.max(P.boca
 const gestos={
  // teclea y saltan las banderas
  teclea(P,k,w,E){const n=[0,1,2,3],i=Math.min(3,k/.72*4|0),f=k<.72?(k/.72*4)%1:1,t=[2,5,8,7][i],q=S.tec[t],de=S.tec[[2,2,5,8][i]].o.position,vi_=su(f/.38),y={x:mz(de.x,q.o.position.x,vi_),y:mz(de.y,q.o.position.y,vi_),z:mz(de.z,q.o.position.z,vi_)},go=k<.72?Math.sin(PI*f):0,tp=reg(y.x,y.y+.02+.05*(1-go),y.z+.03+.03*(1-go));
-  if(go>.75){q.p=1;una(E,'t'+i,()=>son(500+i*70,.03,.02,'square',300))}mano(P,0,punta(tp,.55,2.3),[.55,2.3,0],IND,w,[-.7,-.5,.1]);P.cabeza[0]+=.18*w*(k<.72);if(k>.76)una(E,'x',()=>kaching(...(S.vacia?['$0!','NADA']:[['½X','MULTI'],['+$$','CARGO'],['IVA','MÁS IVA'],['$$$','MÍO']][Math.random()*4|0])));P.cabeza[2]+=.12*w*pul(k,.74,.8,.92,1);P.boca=Math.max(P.boca,.4*pul(k,.76,.82,.9,1))},
+  if(go>.75){q.p=1;una(E,'t'+i,()=>son(500+i*70,.03,.02,'square',300))}mano(P,0,punta(tp,.55,2.3),[.55,2.3,0],IND,w,[-.7,-.5,.1]);P.cabeza[0]+=.18*w*(k<.72);if(k>.76)una(E,'x',()=>kaching(...(S.vacia?['$0!',$L('NADA')]:[['½X',$L('MULTI')],['+$$',$L('CARGO')],[$L('IVA'),$L('MÁS IVA')],['$$$',$L('MÍO')]][Math.random()*4|0])));P.cabeza[2]+=.12*w*pul(k,.74,.8,.92,1);P.boca=Math.max(P.boca,.4*pul(k,.76,.82,.9,1))},
  // da vueltas a la manivela
- manivela(P,k,w,E){const a=en(k,.12,.85)*PI*6,u=.062;S.mo=a;const r=reg(-.215,-.02+Math.cos(a)*u,.11+Math.sin(a)*u);mano(P,0,[r[0]-.035,r[1],r[2]-.06],[0,0,PI/2],.85,w,[-.9,-.2,-.3]);P.torso[0]+=Math.sin(a)*.04*w;P.torso[1]+=.12*w;P.cabeza[2]+=Math.sin(a)*.05*w;if(k>.82)una(E,'x',()=>{kaching(S.vacia?'$0!':'+3%',S.vacia?'NADA':'CUOTA')});for(let i=1;i<6;i++)if(a>i*PI)una(E,i,()=>son(240,.03,.018,'square',160))},
+ manivela(P,k,w,E){const a=en(k,.12,.85)*PI*6,u=.062;S.mo=a;const r=reg(-.215,-.02+Math.cos(a)*u,.11+Math.sin(a)*u);mano(P,0,[r[0]-.035,r[1],r[2]-.06],[0,0,PI/2],.85,w,[-.9,-.2,-.3]);P.torso[0]+=Math.sin(a)*.04*w;P.torso[1]+=.12*w;P.cabeza[2]+=Math.sin(a)*.05*w;if(k>.82)una(E,'x',()=>{kaching(S.vacia?'$0!':'+3%',S.vacia?$L('NADA'):$L('CUOTA'))});for(let i=1;i<6;i++)if(a>i*PI)una(E,i,()=>son(240,.03,.018,'square',160))},
  // abre el cajón, saca una moneda, la mira y la guarda
  cajon(P,k,w,E){S.go=pul(k,.1,.24,.86,.96);una(E,'a',()=>son(180,.12,.03,'sawtooth',90));const d=reg(-.05,-.09,.33),a=reg(-.1,.2,.33),t=en(k,.34,.5)*(1-en(k,.72,.84)),p=mix(d,a,t);S.mn=k>.33&&k<.82&&!S.vacia?1:0;mano(P,0,punta(p,mz(1.0,.1,t),mz(.7,.9,t),.14),[mz(1,.1,t),mz(.7,.9,t),0],PINZA,w,[-.9,.0,-.1]);P.cabeza[0]+=w*mz(.3,.12,t);P.cabeza[2]+=.14*w*t;P.torso[0]+=.06*w;if(k>.9)una(E,'c',()=>son(120,.08,.035,'square',70))},
  // muerde una moneda de oro
@@ -208,7 +208,7 @@ const gestos={
  // palma arriba: paga
  cobra(P,k,w){const c=.12+.75*Math.pow(Math.max(0,Math.sin(k*19)),1.5);mano(P,0,[-.2,1.16,.5],[-.15,.15,PI*.98],[c,c*.95,c*.85,c*.75,.15],w,[-.8,-.7,-.1]);P.torso[0]+=.1*w;P.cabeza[2]-=.16*w;P.cabeza[0]-=.06*w},
  // tira una moneda a la mesa: compra
- compra(P,k,w,E){const t=.36,b=en(k,.2,t),p=[-.2,1.18+.09*b-.05*pul(k,.1,.22,.26,t),.42];S.mn=k<t?1:0;mano(P,0,p,[-.35,.35,.5+.9*(1-b)],k<t?[.9,.85,.8,.7,.75]:[.2,.15,.15,.15,.1],w,[-.8,-.5,0]);if(k>t)una(E,'x',()=>{son(1900,.2,.03,'triangle',2300);const m=S.vo[0];const q=loc(S.R.brazos[0].muneca,.02,-.03,.12);S.v.set((Math.random()-.5)*.5,.02,(Math.random()-.5)*.9);S.R.raiz.worldToLocal(S.v);const T_=.75;m.v=1.5;m.p=q;m.d=[(S.v.x-q[0])/T_,(S.v.y-q[1])/T_+4.9*T_*.6,(S.v.z-q[2])/T_];m.s=26;m.r=0;m.pi=S.v.y});if(k>.7)una(E,'y',()=>kaching('-12','MÍA'));P.cabeza[0]-=.2*w*pul(k,t,.46,.55,.7);P.torso[0]+=.05*w;P.boca=Math.max(P.boca,.35*pul(k,.72,.8,.92,1))},
+ compra(P,k,w,E){const t=.36,b=en(k,.2,t),p=[-.2,1.18+.09*b-.05*pul(k,.1,.22,.26,t),.42];S.mn=k<t?1:0;mano(P,0,p,[-.35,.35,.5+.9*(1-b)],k<t?[.9,.85,.8,.7,.75]:[.2,.15,.15,.15,.1],w,[-.8,-.5,0]);if(k>t)una(E,'x',()=>{son(1900,.2,.03,'triangle',2300);const m=S.vo[0];const q=loc(S.R.brazos[0].muneca,.02,-.03,.12);S.v.set((Math.random()-.5)*.5,.02,(Math.random()-.5)*.9);S.R.raiz.worldToLocal(S.v);const T_=.75;m.v=1.5;m.p=q;m.d=[(S.v.x-q[0])/T_,(S.v.y-q[1])/T_+4.9*T_*.6,(S.v.z-q[2])/T_];m.s=26;m.r=0;m.pi=S.v.y});if(k>.7)una(E,'y',()=>kaching('-12',$L('MÍA')));P.cabeza[0]-=.2*w*pul(k,t,.46,.55,.7);P.torso[0]+=.05*w;P.boca=Math.max(P.boca,.35*pul(k,.72,.8,.92,1))},
  // abraza la caja
  abraza(P,k,w,E){S.go=0;const s=Math.sin(k*40)*.004;mano(P,0,reg(-.1,.03+s,.275),[0,PI/2,PI/2],[.35,.3,.3,.4,.2],w,[-.9,.1,.5]);const c=reg(.21,.02,.12);mano(P,1,[c[0]+.03,Math.max(1.06,c[1]),c[2]],[0,-.2,-PI/2],.95,w,[.8,-.6,-.3]);P.torso[1]-=.38*w;P.torso[0]+=.16*w;P.cabeza[1]+=.3*w;P.cabeza[0]-=.12*w;P.cad[1]-=.03*w;P.cabeza[2]+=Math.sin(k*30)*.03*w;P.boca=Math.max(P.boca,.3*pul(k,.1,.2,.3,.5));una(E,'x',()=>son(110,.09,.03,'square',70))},
  // regaña con el índice: multa
@@ -217,11 +217,11 @@ const gestos={
  sospecha(P,k,w){const l=Math.sin(k*2*PI);P.torso[0]+=.17*w;P.torso[1]+=l*.2*w;P.cabeza[1]+=l*.35*w;P.cabeza[2]+=l*.12*w;P.cad[2]+=.03*w;S.ent=Math.max(S.ent,.55*w);mano(P,0,reg(-.02,.16,.1),[.1,.9,.2],.35,w,[-.9,.1,.1])},
  carcajada(P,k,w,E){risa(P,k,w,34);const c=loc(S.R.torso,-.13,.16,.42);mano(P,0,[c[0],c[1]+Math.sin(k*34)*.012,c[2]],[.2,.8,.6],[.4,.4,.35,.3,.3],w,[-.9,-.1,.2])},
  // el cajón se abre solo y está vacío
- vacio(P,k,w,E){S.vacia=1;S.lle=0;S.go=en(k,.02,.1);una(E,'x',()=>{kaching('$0!','VACÍA');son(90,.3,.05,'sawtooth',50)});const s=k<.7?Math.sin(k*34)*.07:0;mano(P,0,punta(reg(-.03+s,-.12,.34),1.05,.5,.15),[1.05,.5,0],[.5,.4,.5,.4,.3],w*(1-en(k,.7,.8)),[-.9,0,0]);P.cabeza[0]+=.34*w*(1-en(k,.68,.8));P.cabeza[1]+=s*3*w;P.boca=Math.max(P.boca,.8*pul(k,.7,.78,.92,1));P.torso[0]+=.08*w},
+ vacio(P,k,w,E){S.vacia=1;S.lle=0;S.go=en(k,.02,.1);una(E,'x',()=>{kaching('$0!',$L('VACÍA'));son(90,.3,.05,'sawtooth',50)});const s=k<.7?Math.sin(k*34)*.07:0;mano(P,0,punta(reg(-.03+s,-.12,.34),1.05,.5,.15),[1.05,.5,0],[.5,.4,.5,.4,.3],w*(1-en(k,.7,.8)),[-.9,0,0]);P.cabeza[0]+=.34*w*(1-en(k,.68,.8));P.cabeza[1]+=s*3*w;P.boca=Math.max(P.boca,.8*pul(k,.7,.78,.92,1));P.torso[0]+=.08*w},
  // se hunde sobre la caja
- hunde(P,k,w,E){S.finq=1;S.go=1;S.vacia=1;S.lle=0;una(E,'x',()=>{S.letrero('NO$','PAGADO');S.bo=1;S.bt=S.t+3;for(let i=0;i<9;i++)suelta(loc(S.R.torso,(i-4)*.02,.36,.14),[(Math.random()-.5)*.8,.5+Math.random()*.6,.3+Math.random()*.5]);son(220,.7,.03,'triangle',60)});P.cabeza[1]+=Math.sin(k*14)*.2*w;P.boca=Math.max(P.boca,.5*pul(k,.02,.12,.3,.5))},
+ hunde(P,k,w,E){S.finq=1;S.go=1;S.vacia=1;S.lle=0;una(E,'x',()=>{S.letrero('NO$',$L('PAGADO'));S.bo=1;S.bt=S.t+3;for(let i=0;i<9;i++)suelta(loc(S.R.torso,(i-4)*.02,.36,.14),[(Math.random()-.5)*.8,.5+Math.random()*.6,.3+Math.random()*.5]);son(220,.7,.03,'triangle',60)});P.cabeza[1]+=Math.sin(k*14)*.2*w;P.boca=Math.max(P.boca,.5*pul(k,.02,.12,.3,.5))},
  // el cajón escupe monedas
- lluvia(P,k,w,E){S.go=pul(k,.04,.1,.93,1);risa(P,k,w,40);una(E,'x',()=>kaching('$$$','¡MÍO!'));const n=k*30|0;if(k>.08&&k<.8)una(E,'m'+n,()=>{suelta(reg((Math.random()-.5)*.2,-.11,.33),[(Math.random()-.5)*1.3,1.9+Math.random()*1.1,.35+Math.random()*.9]);if(n%3==0)son(1500+Math.random()*900,.06,.015,'triangle',1800)});mano(P,0,[-.4,1.52+Math.sin(k*22)*.05,.24],[-.9,-.3,.4],[.15,.1,.1,.15,.1],w,[-.9,-.5,-.2]);mano(P,1,[.38,1.2+Math.sin(k*22)*.03,.2],[0,0,-PI/2],.95,w);P.torso[0]-=.08*w}
+ lluvia(P,k,w,E){S.go=pul(k,.04,.1,.93,1);risa(P,k,w,40);una(E,'x',()=>kaching('$$$',$L('¡MÍO!')));const n=k*30|0;if(k>.08&&k<.8)una(E,'m'+n,()=>{suelta(reg((Math.random()-.5)*.2,-.11,.33),[(Math.random()-.5)*1.3,1.9+Math.random()*1.1,.35+Math.random()*.9]);if(n%3==0)son(1500+Math.random()*900,.06,.015,'triangle',1800)});mano(P,0,[-.4,1.52+Math.sin(k*22)*.05,.24],[-.9,-.3,.4],[.15,.1,.1,.15,.1],w,[-.9,-.5,-.2]);mano(P,1,[.38,1.2+Math.sin(k*22)*.03,.2],[0,0,-PI/2],.95,w);P.torso[0]-=.08*w}
 };
 
 JEFES.banquera={medidas:{cintura:.92,torso:.44,hombro:.185,cuello:.085,brazo:.32,ante:.325,cadera:.085,muslo:.42,canilla:.4,pie:.08},sinPiernas:true,
@@ -241,7 +241,7 @@ JEFES.banquera={medidas:{cintura:.92,torso:.44,hombro:.185,cuello:.085,brazo:.32
    const q=E.gesto;if(q&&E.apunta&&(E.meta==null||E.falta<.25)&&q.t/q.dur>.18&&q.t/q.dur<.75)q.t=q.dur*.75}
   if(E.ev=='gana'&&E.t-E.evT>2.5)P.boca=Math.max(P.boca,.15);
   if(f>.01){P.cad[1]-=.08*f;P.cad[2]-=.07*f;P.torso[0]+=.12*f;P.cuello[0]+=.22*f;P.cabeza[0]+=.5*f;P.cabeza[1]*=1-f*.7;P.mano[0].p[1]-=.02*f;P.mano[1].p[1]-=.06*f}},
- pasa(ev,x,E){if(ev=='entra'){S.vacia=0;S.lle=1;S.finq=0;S.fin=0;S.letrero('½X','DEBES')}},
+ pasa(ev,x,E){if(ev=='entra'){S.vacia=0;S.lle=1;S.finq=0;S.fin=0;S.letrero('½X',$L('DEBES'))}},
  al(t,dt,E,P,R){const s=S,ti=su(E.tiro),k8=1-Math.exp(-dt*10);dt=Math.min(dt,.05);
   // caja: se endereza contra la inclinación y sube al tirar
   s.caja.rotation.x=-P.torso[0]*mz(.72,1,ti);s.caja.rotation.z=-P.torso[2]*.7;s.caja.position.set(.045*ti,.275+.11*ti+.055*cl(s.gx)*(1-ti)+.085*s.fin+Math.abs(E.osc)*.004,.135-.02*cl(s.gx)+.03*ti);
@@ -267,22 +267,22 @@ JEFES.banquera={medidas:{cintura:.92,torso:.44,hombro:.185,cuello:.085,brazo:.32
  reac:{entra:{g:'teclea',d:2.4},metes:['abraza','abraza','sospecha'],metesVarias:{g:'abraza',d:2.4},fallas:['carcajada','cobra','frota',{g:'teclea',d:2}],falta:{g:'multa',d:2},blanca:{g:'carcajada',d:2.2},tuOcho:{g:'sospecha',d:2.8},suTurno:['frota','cuenta'],mete:[{g:'teclea',d:1.9},{g:'manivela',d:2},{g:'cajon',d:2.4}],falla:['multa','sospecha'],suFalta:'abraza',suOcho:{g:'frota',d:2.2},jugada:{g:'compra',d:2.4},fase2:{g:'manivela',d:2.4},quiebra:{g:'vacio',d:3.4},gana:{g:'lluvia',d:4.6},pierde:{g:'hunde',d:3}},
  ocio:['teclea','manivela','cajon','muerde','cuenta','frota','cobra'],
  frases:{
-  entra:['Abrí una cuenta a tu nombre. Ya debe.','Pasa. Respirar aquí tiene comisión.','Tu multi vale la mitad. Es la tarifa.','La caja abre. Tu suerte cierra.'],
-  metes:['Eso lo voy a tener que declarar.','Disfrútalo. Es un adelanto.','Ay, mi caja. Mi cajita.','Lo anoto. Con intereses.','Gánalo tú, que yo lo guardo.','Cuidado, eso era casi mío.','Una bola. Menos gastos de manejo.','No te acostumbres a los números negros.'],
-  metesVarias:['¿Varias? Eso paga impuesto de lujo.','¡Despacio, que me descuadras la caja!','Tanta ganancia junta es sospechosa.','A eso le llamo fraude.'],
-  fallas:['Mala inversión.','Ese tiro no tenía fondos.','Fallar también genera comisión.','Tu crédito baja. Yo lo oigo.','Yo ahorro hasta el hilo. Tú, ni un tiro.','Eso se llama pérdida. Me encanta.','Cárgalo a tu cuenta. Ya lo hice.'],
-  falta:['Multa. Con recargo.','Las reglas también se cobran.','Firma aquí por los daños.','Falta tuya, ganancia mía.'],
-  blanca:['Hasta la blanca embargaste. Qué derroche.','Tiraste el capital por el hoyo.','Eso es enterrar los ahorros.','La blanca al hoyo. Ni yo cobro tan rápido.'],
-  tuOcho:['Te falta una cuota. La más cara.','La 8 no acepta pagos parciales.','No me cierres la cuenta todavía.'],
-  suTurno:['Permiso. Vengo a cobrar.','Ahora trabaja mi dinero.','Mira y aprende a ahorrar tiros.','Cuarenta años sin gastar un tiro.','Con calma. La mora corre sola.','A ver qué te puedo descontar.'],
-  mete:['Tres por ciento. Gracias por su pago.','Ka-ching. Qué música.','Depósito recibido.','Eso va a mi caja, no a la tuya.','Poquito a poco se vacía un bolsillo.','Cobrado, sellado y archivado.'],
-  falla:['Un gasto menor.','Lo deduzco de tus ganancias.','La mesa me debe una.','Bah. Error de redondeo.','Ese tiro lo pagas tú, igual.','Hasta los bancos tropiezan.'],
-  suFalta:['Eso no sale en el informe.','Costos operativos. Nada más.','Ni una palabra al auditor.'],
-  suOcho:['Queda la 8. Ve sacando la billetera.','Último cobro y cierro caja.','Una bola más y te embargo.'],
-  jugada:['Esta la compro yo. Sin recibo.','Todo tiene precio. Esa bola también.','Pago al contado. Me duele, pero pago.','Una menos para mí. Negocio redondo.'],
-  fase2:['Sube la tasa. Me quedo con el 25%.','De cada tiro, una parte es mía.','Leíste la letra chica, ¿verdad?'],
-  quiebra:['¿Vacía? No. ¡No! ¡Cuenta otra vez!','Mis ahorros. Mis cuarenta años.','Sin fondos. Yo. Qué vergüenza.'],
-  gana:['Cuenta saldada. La tuya, claro.','¡Todo mío! Hasta el cambio.','Fue un placer descontarte.'],
-  pierde:['Me dejaste en ceros.','Cierro la caja. Apaga la luz, que cuesta.','Llévatelo. Pero quiero recibo.'],
-  ocio:['Los intereses no duermen.','Pensar es gratis. Por ahora.','Diecisiete, dieciocho... me falta una.','Esta moneda es buena. Tú, no sé.','Cada minuto suma. Para mí.','Quien ahorra ríe último. Ja.','¿Oyes? Es tu saldo, bajando.','La luz de esta mesa la pago yo.']}};
+  entra:[$L('Abrí una cuenta a tu nombre. Ya debe.'),$L('Pasa. Respirar aquí tiene comisión.'),$L('Tu multi vale la mitad. Es la tarifa.'),$L('La caja abre. Tu suerte cierra.')],
+  metes:[$L('Eso lo voy a tener que declarar.'),$L('Disfrútalo. Es un adelanto.'),$L('Ay, mi caja. Mi cajita.'),$L('Lo anoto. Con intereses.'),$L('Gánalo tú, que yo lo guardo.'),$L('Cuidado, eso era casi mío.'),$L('Una bola. Menos gastos de manejo.'),$L('No te acostumbres a los números negros.')],
+  metesVarias:[$L('¿Varias? Eso paga impuesto de lujo.'),$L('¡Despacio, que me descuadras la caja!'),$L('Tanta ganancia junta es sospechosa.'),$L('A eso le llamo fraude.')],
+  fallas:[$L('Mala inversión.'),$L('Ese tiro no tenía fondos.'),$L('Fallar también genera comisión.'),$L('Tu crédito baja. Yo lo oigo.'),$L('Yo ahorro hasta el hilo. Tú, ni un tiro.'),$L('Eso se llama pérdida. Me encanta.'),$L('Cárgalo a tu cuenta. Ya lo hice.')],
+  falta:[$L('Multa. Con recargo.'),$L('Las reglas también se cobran.'),$L('Firma aquí por los daños.'),$L('Falta tuya, ganancia mía.')],
+  blanca:[$L('Hasta la blanca embargaste. Qué derroche.'),$L('Tiraste el capital por el hoyo.'),$L('Eso es enterrar los ahorros.'),$L('La blanca al hoyo. Ni yo cobro tan rápido.')],
+  tuOcho:[$L('Te falta una cuota. La más cara.'),$L('La 8 no acepta pagos parciales.'),$L('No me cierres la cuenta todavía.')],
+  suTurno:[$L('Permiso. Vengo a cobrar.'),$L('Ahora trabaja mi dinero.'),$L('Mira y aprende a ahorrar tiros.'),$L('Cuarenta años sin gastar un tiro.'),$L('Con calma. La mora corre sola.'),$L('A ver qué te puedo descontar.')],
+  mete:[$L('Tres por ciento. Gracias por su pago.'),$L('Ka-ching. Qué música.'),$L('Depósito recibido.'),$L('Eso va a mi caja, no a la tuya.'),$L('Poquito a poco se vacía un bolsillo.'),$L('Cobrado, sellado y archivado.')],
+  falla:[$L('Un gasto menor.'),$L('Lo deduzco de tus ganancias.'),$L('La mesa me debe una.'),$L('Bah. Error de redondeo.'),$L('Ese tiro lo pagas tú, igual.'),$L('Hasta los bancos tropiezan.')],
+  suFalta:[$L('Eso no sale en el informe.'),$L('Costos operativos. Nada más.'),$L('Ni una palabra al auditor.')],
+  suOcho:[$L('Queda la 8. Ve sacando la billetera.'),$L('Último cobro y cierro caja.'),$L('Una bola más y te embargo.')],
+  jugada:[$L('Esta la compro yo. Sin recibo.'),$L('Todo tiene precio. Esa bola también.'),$L('Pago al contado. Me duele, pero pago.'),$L('Una menos para mí. Negocio redondo.')],
+  fase2:[$L('Sube la tasa. Me quedo con el 25%.'),$L('De cada tiro, una parte es mía.'),$L('Leíste la letra chica, ¿verdad?')],
+  quiebra:[$L('¿Vacía? No. ¡No! ¡Cuenta otra vez!'),$L('Mis ahorros. Mis cuarenta años.'),$L('Sin fondos. Yo. Qué vergüenza.')],
+  gana:[$L('Cuenta saldada. La tuya, claro.'),$L('¡Todo mío! Hasta el cambio.'),$L('Fue un placer descontarte.')],
+  pierde:[$L('Me dejaste en ceros.'),$L('Cierro la caja. Apaga la luz, que cuesta.'),$L('Llévatelo. Pero quiero recibo.')],
+  ocio:[$L('Los intereses no duermen.'),$L('Pensar es gratis. Por ahora.'),$L('Diecisiete, dieciocho... me falta una.'),$L('Esta moneda es buena. Tú, no sé.'),$L('Cada minuto suma. Para mí.'),$L('Quien ahorra ríe último. Ja.'),$L('¿Oyes? Es tu saldo, bajando.'),$L('La luz de esta mesa la pago yo.')]}};
 }
