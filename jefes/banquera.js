@@ -48,7 +48,7 @@ function cuerpo(h,R){
   pin(g,64,64,32,32,(x,y)=>{const r=Math.hypot(x-16,y-16);return r>13?[150,104,44]:Math.abs(x-16)<2&&Math.abs(y-16)<7?[50,34,26]:[196,180,140]});pin(g,96,64,32,32,(x,y)=>[122,48,30].map(v=>v+n(x,y,2)*12))});
  // letrero: tres banderas arriba y el total abajo
  const cv=document.createElement('canvas');cv.width=96;cv.height=64;const cg=cv.getContext('2d'),Tl=new T.CanvasTexture(cv);Tl.encoding=T.sRGBEncoding;Tl.magFilter=T.NearestFilter;
- const letrero=(a,b)=>{cg.fillStyle='#efe2ba';cg.fillRect(0,0,96,36);cg.fillStyle='#7a1a14';cg.font='bold 34px "Roboto Condensed",Arial,sans-serif';cg.textAlign='center';cg.textBaseline='middle';for(let i=0;i<3;i++)cg.fillText(a[i]||'',16+i*32,20);cg.fillStyle='#10201a';cg.fillRect(0,36,96,28);cg.fillStyle='#ffcf5a';cg.font='bold 19px "Roboto Condensed",Arial,sans-serif';cg.fillText(b,48,55);Tl.needsUpdate=true};letrero('½X',$L('DEBES'));
+ const letrero=(a,b)=>{cg.fillStyle='#efe2ba';cg.fillRect(0,0,96,36);cg.fillStyle='#7a1a14';cg.font='bold 34px "Roboto Condensed",Arial,sans-serif';cg.textAlign='center';cg.textBaseline='middle';for(let i=0;i<3;i++)cg.fillText(a[i]||'',16+i*32,20);cg.fillStyle='#10201a';cg.fillRect(0,36,96,28);cg.fillStyle='#ffcf5a';cg.font='bold 19px "Roboto Condensed",Arial,sans-serif';cg.fillText(b,48,55,86);Tl.needsUpdate=true};letrero('½X',$L('DEBES'));
  const mats={tela:h.mat('ba_tela',{map:Ttela,side:T.DoubleSide,roughness:.95}),piel:h.mat('ba_piel',{map:Tpiel,roughness:.7}),laton:h.mat('ba_laton',{map:Tlat,roughness:.5,metalness:.4,envMapIntensity:.9,emissive:'#3a2408',emissiveIntensity:.35}),letra:new T.MeshBasicMaterial({map:Tl,color:'#c8bda8'})};
  const zo=(W,H,x,y,w,a)=>(u,v)=>[(x+.5+cl(u)*(w-1))/W,1-(y+.5+(1-cl(v))*(a-1))/H];
  const Z={lino:zo(256,256,0,0,128,96),chal:zo(256,256,128,0,128,96),tun:zo(256,256,0,96,192,160),man:zo(256,256,192,96,64,80),cue:zo(256,256,192,176,64,40),osc:zo(256,256,192,216,64,40),
@@ -174,7 +174,7 @@ function cuerpo(h,R){
  const geM=cil(.021,.021,.007,10);{const U=geM.attributes.uv;for(let i=0;i<U.count;i++)U.setXY(i,...Z.mo(U.getX(i),U.getY(i)))}const NM=26,im=new T.InstancedMesh(geM,mats.laton,NM);im.frustumCulled=false;im.castShadow=true;im.count=0;raiz.add(im);
  // ---------- taco industrial ----------
  {const q=R.taco,A=h.mat('ba_t1',{color:'#cfa768'}),B=h.mat('ba_t2',{color:'#5e2a1c'}),O=h.mat('ba_t3',{color:'#d8a040',metalness:.4,roughness:.4}),c=(a,b,l,m,z)=>h.m(q,cil(a,b,l,6),m,0,0,z,-PI/2);c(.0105,.0065,.8,A,.42);c(.0068,.0068,.02,h.mat('ba_t4',{color:'#e9e2cc'}),.011);c(.0165,.0115,.58,B,1.13);for(const z of[.83,1.03,1.2])c(.0165,.0165,.022,O,z);c(.0185,.0185,.035,O,1.435);h.fija(q)}
- S={R,pm:[null,null],caja,gav,mon,man,ban,tec,velo,ojos,par,fal,zap,vue,im,letrero,cx:R.cad,gx:0,gv:0,go:0,ma:0,mv:0,mo:null,ba:[0,0,0],bo:0,bt:-9,lle:1,ll:1,vo:Array.from({length:NM},()=>({v:0,p:[0,0,0],d:[0,0,0],r:0,s:0})),H:fal.map(()=>[0,0,0,0]),yp:0,tw:0,tv:0,vz:0,vv:0,vx:0,vw:0,fin:0,prox:1,q:[0,0,0,0],par_:0,
+ S={R,ap:0,caja,gav,mon,man,ban,tec,velo,ojos,par,fal,zap,vue,im,letrero,cx:R.cad,gx:0,gv:0,go:0,ma:0,mv:0,mo:null,ba:[0,0,0],bo:0,bt:-9,lle:1,ll:1,vo:Array.from({length:NM},()=>({v:0,p:[0,0,0],d:[0,0,0],r:0,s:0})),H:fal.map(()=>[0,0,0,0]),yp:0,tw:0,tv:0,vz:0,vv:0,vx:0,vw:0,fin:0,prox:1,q:[0,0,0,0],par_:0,
   v:new T.Vector3(),w:new T.Vector3(),m:new T.Matrix4(),e:new T.Euler(),qa:new T.Quaternion(),uno:new T.Vector3(1,1,1),ya:{}};
 }
 
@@ -224,27 +224,27 @@ const gestos={
  lluvia(P,k,w,E){S.go=pul(k,.04,.1,.93,1);risa(P,k,w,40);una(E,'x',()=>kaching('$$$',$L('¡MÍO!')));const n=k*30|0;if(k>.08&&k<.8)una(E,'m'+n,()=>{suelta(reg((Math.random()-.5)*.2,-.11,.33),[(Math.random()-.5)*1.3,1.9+Math.random()*1.1,.35+Math.random()*.9]);if(n%3==0)son(1500+Math.random()*900,.06,.015,'triangle',1800)});mano(P,0,[-.4,1.52+Math.sin(k*22)*.05,.24],[-.9,-.3,.4],[.15,.1,.1,.15,.1],w,[-.9,-.5,-.2]);mano(P,1,[.38,1.2+Math.sin(k*22)*.03,.2],[0,0,-PI/2],.95,w);P.torso[0]-=.08*w}
 };
 
+// un gesto cortado para tirar: lo que quedaba de él se va en 0,35 s. guarda() en cada gesto, resta() al final de la capa
+const canal=P=>[P.cad,P.cadR,P.torso,P.cuello,P.cabeza,P.mano[0].p,P.mano[0].r,P.mano[0].codo,P.mano[1].p,P.mano[1].r],guarda=(P,E,b)=>{E.qda={t:E.t,d:canal(P).map((a,i)=>a.map((v,j)=>v-b[i][j]))}},
+ resta=(P,E)=>{const q=E.qda,u=q&&!E.gesto?1-su((E.t-q.t)/.35):0;if(u>0)canal(P).forEach((a,i)=>a.forEach((v,j)=>{a[j]+=q.d[i][j]*u}))};
+for(const n in gestos){const f=gestos[n];gestos[n]=(P,k,w,E)=>{const b=canal(P).map(a=>a.slice());f(P,k,w,E);guarda(P,E,b)}}
+
 JEFES.banquera={medidas:{cintura:.92,torso:.44,hombro:.185,cuello:.085,brazo:.32,ante:.325,cadera:.085,muslo:.42,canilla:.4,pie:.08},sinPiernas:true,
- paso:.4,zancada:.5,alza:.3,pausa:5,cadaOcio:12,tiro:{inclina:.64},voz:{f:205,ty:'sawtooth',v:.016},cuerpo,gestos,
- capa(P,t,dt,E){S.t=t;S.mn=0;S.go=S.vacia?.35:0;S.mo=null;S.ent=0;const c=cl(E.v/.35),o=E.osc||0,ti=su(E.tiro),f=S.fin=mz(S.fin,S.finq?1:0,1-Math.exp(-dt*2));
+ paso:.4,zancada:.5,alza:.3,pausa:5,cadaOcio:12,tiro:{inclina:.7,puente:.92,codoAgarre:[1,.65,-.25]},voz:{f:205,ty:'sawtooth',v:.016},cuerpo,gestos,
+ capa(P,t,dt,E){S.t=t;S.mn=0;if(E.gesto&&E.apunta&&(E.meta==null||E.falta<.35))E.gesto=null;/* al llegar a tirar se corta el gesto; lo que quedaba se va de a poco */S.go=S.vacia?.35:0;S.mo=null;S.ent=0;const c=cl(E.v/.35),o=E.osc||0,ti=su(E.tiro),f=S.fin=mz(S.fin,S.finq?1:0,1-Math.exp(-dt*2));
   P.torso[0]+=.29+.03*c;P.cuello[0]+=.34;P.torso[2]-=o*.07*c;P.cadR[2]+=o*.045*c;P.cad[0]+=o*.022*c;P.torso[1]*=.7;P.cabeza[2]+=o*.05*c+Math.sin(t*.6)*.035;P.cabeza[1]+=Math.sin(t*.83)*.05-(E.my||0)*.36;P.cabeza[0]-=.32*(1-ti);
   // al tirar sube un poco la cadera para que la caja libre la mesa
-  P.cad[1]+=.075*ti;P.cuello[0]-=.1*ti;
+  P.cad[1]+=.12*ti;P.cuello[0]-=.1*ti;
   // manos de avara: una siempre sobre la caja
   const q=Math.sin(t*2.3)*.5+.5;P.mano[0]={p:reg(-.205,-.015+Math.sin(t*1.1)*.008,.07),r:[.15,.12,1.35],cierre:[.35+q*.12,.32+q*.2,.3+(1-q)*.2,.28+(1-q)*.1,.25],codo:[-.35,-1,-.45]};
   P.mano[1].p=[.31,1.08+o*.015*c,.2];P.mano[1].codo=[.3,-1,-.5];
-  // la base cambia de golpe el giro de las manos y los codos al tomar el taco: aquí llegan de a poco
-  if(E.tiro<=0)S.pm=[null,null];if(E.tiro>0||E.apunta){const h=Math.atan2(E.ax||0,E.az||0)-E.yaw,d=(a,b)=>b+Math.atan2(Math.sin(a-b),Math.cos(a-b)),k=su(ti/.42),A=P.mano[0],B=P.mano[1];A.r=mix(A.r,[.1,d(h,0),0],k);B.r=mix(B.r,[0,d(h-PI/2+.3,0),.2],k);
-   for(const m of P.mano){let c_=m.codo,n=c_;Object.defineProperty(m,'codo',{get:()=>c_,set:q=>{c_=E.gesto?q:mix(n,q,su(E.tiro*1.15))}})}
-   // y puede cambiar de golpe el punto donde se apoya: la mano va hasta allá a velocidad de mano
-   P.mano.forEach((m,i)=>{let w_=m.w;Object.defineProperty(m,'w',{get:()=>w_,set:q=>{w_=q;const a=S.pm[i];if(a&&E.tiro>0){const d=Math.hypot(m.p[0]-a[0],m.p[1]-a[1],m.p[2]-a[2]),x=(i?7:3.2)*dt;if(d>x)m.p=mix(a,m.p,x/d)}S.pm[i]=m.p}})});
-   const q=E.gesto;if(q&&E.apunta&&(E.meta==null||E.falta<.25)&&q.t/q.dur>.18&&q.t/q.dur<.75)q.t=q.dur*.75}
+  resta(P,E);
   if(E.ev=='gana'&&E.t-E.evT>2.5)P.boca=Math.max(P.boca,.15);
   if(f>.01){P.cad[1]-=.08*f;P.cad[2]-=.07*f;P.torso[0]+=.12*f;P.cuello[0]+=.22*f;P.cabeza[0]+=.5*f;P.cabeza[1]*=1-f*.7;P.mano[0].p[1]-=.02*f;P.mano[1].p[1]-=.06*f}},
  pasa(ev,x,E){if(ev=='entra'){S.vacia=0;S.lle=1;S.finq=0;S.fin=0;S.letrero('½X',$L('DEBES'))}},
  al(t,dt,E,P,R){const s=S,ti=su(E.tiro),k8=1-Math.exp(-dt*10);dt=Math.min(dt,.05);
   // caja: se endereza contra la inclinación y sube al tirar
-  s.caja.rotation.x=-P.torso[0]*mz(.72,1,ti);s.caja.rotation.z=-P.torso[2]*.7;s.caja.position.set(.045*ti,.275+.11*ti+.055*cl(s.gx)*(1-ti)+.085*s.fin+Math.abs(E.osc)*.004,.135-.02*cl(s.gx)+.03*ti);
+  s.caja.rotation.x=-P.torso[0]*mz(.72,1,ti);s.caja.rotation.z=-P.torso[2]*.7;const zc=.135-.02*cl(s.gx)+.045*ti,yc=(1.225-R.cad.position.y)/Math.cos(P.torso[0])+zc*Math.tan(P.torso[0]);/* altura fija sobre la baranda: el taco pasa por debajo */const ap=s.ap=mz(s.ap,(E.apunta?E.meta==null?E.tiro<.78:E.falta<.3:E.tiro>.2)?1:0,1-Math.exp(-dt*13));/* al bajar o subir el taco se aparta la caja hacia el otro lado y vuelve */s.caja.rotation.y=-.35*ap;s.caja.rotation.z-=.12*ap;s.caja.position.set(.045*ti-.27*ap,mz(.275+.055*cl(s.gx)+.085*s.fin,yc,ti)+.03*ap*ti+Math.abs(E.osc)*.004,zc);
   const go=E.estado=='tira'?0:s.go;s.gv+=((go-s.gx)*(go>s.gx?260:420)-s.gv*(go>s.gx?17:34))*dt;s.gx=cl(s.gx+s.gv*dt,0,1.08);s.gav.position.z=.247+s.gx*.145;s.gav.rotation.x=s.vacia?s.gx*.16:0;s.ll=mz(s.ll,s.lle,k8);s.mon.scale.setScalar(Math.max(.001,s.ll));
   if(s.mo!=null)s.ma=s.mo;else s.ma-=s.ma*(1-Math.exp(-dt*5))*(Math.abs(s.ma%(2*PI))>.02?0:1);s.man.rotation.x=s.ma;
   if(s.bo&&t-s.bt>(s.vacia?4:2.6))s.bo=0;for(let i=0;i<3;i++){const q=s.bo&&t-s.bt>i*.07?1:0,a=s.ba[i];s.ba[i]=mz(a,q,1-Math.exp(-dt*(q?22:9)));s.ban[i].position.y=.112+.064*s.ba[i]+(q?Math.sin((t-s.bt)*30)*.012*Math.exp(-(t-s.bt)*5):0)}
@@ -253,7 +253,7 @@ JEFES.banquera={medidas:{cintura:.92,torso:.44,hombro:.185,cuello:.085,brazo:.32
   const pa=t%4.3<.13||t%11<.1?1:0,ce=Math.max(pa,s.ent,E.tiro*.35,s.fin*.6,E.gesto&&E.gesto.n=='carcajada'?.6:0);s.par_=mz(s.par_,ce,1-Math.exp(-dt*28));for(let i=0;i<2;i++){s.par[i].rotation.x=-.28+s.par_*.8;s.ojos[i].rotation.set(.05,Math.sin(t*.9)*.18+Math.sin(t*2.7)*.06,0)}
   // telas con inercia
   const c=Math.cos(E.yaw),n=Math.sin(E.yaw),X_=E.rx??E.x,Z_=E.rz??E.z,vx=(X_-(s.xa??X_))/Math.max(dt,.01),vz=(Z_-(s.za??Z_))/Math.max(dt,.01);s.xa=X_;s.za=Z_;const lx=vx*c-vz*n,lz=vx*n+vz*c;let dy=E.yaw-s.yp;dy=Math.atan2(Math.sin(dy),Math.cos(dy));s.yp=E.yaw;s.tv+=(-s.tw*70-s.tv*8)*dt;s.tw=cl(s.tw-dy*.75+s.tv*dt,-.6,.6);
-  const pi=[0,1].map(i=>{const p=R.piernas[i],x=p.p[0]-E.x,z=p.p[1]-E.z,X=x*c-z*n,Z=x*n+z*c;s.zap[i].position.set(X*.85,p.y,Z+.09);s.zap[i].rotation.set(p.al||0,(p.yaw||E.yaw)-E.yaw,0);return[X,Z,p.y]});
+  const pi=[0,1].map(i=>{const p=R.piernas[i],x=p.p[0]-X_,z=p.p[1]-Z_,X=x*c-z*n,Z=x*n+z*c;s.zap[i].position.set(X*.85,p.y,Z+.09);s.zap[i].rotation.set(p.al||0,(p.yaw||E.yaw)-E.yaw,0);return[X,Z,p.y]});
   for(let k=0;k<8;k++){const a=k*PI/4,sx=Math.sin(a),sz=Math.cos(a),H=s.H[k];let em=0;for(const q of pi){const d=q[0]*sx+q[1]*sz;em=Math.max(em,(d-.1)*.55+q[2]*.9)}em=cl(em,0,.12);const bx=cl(-lx*.11,-.09,.09)+sx*em+E.osc*.03*cl(E.v/.3)+Math.sin(t*1.3+k)*.004,bz=cl(-lz*.11,-.09,.09)+sz*em+P.cad[2]*.4;
    H[2]+=((bx-H[0])*95-H[2]*9)*dt;H[3]+=((bz-H[1])*95-H[3]*9)*dt;H[0]+=H[2]*dt;H[1]+=H[3]*dt;const b=a+s.tw;s.fal[k].position.set(Math.sin(b)*.3+H[0],.03+Math.max(0,em)*.12-s.fin*0,Math.cos(b)*.3+H[1]);s.fal[k].rotation.y=s.tw}
   s.vv+=((-lz*.25-(P.cabeza[0]+E.mp)*.5-s.vz)*80-s.vv*9)*dt;s.vz+=s.vv*dt;s.vw+=((E.osc*.09-dy/Math.max(dt,.01)*.05-s.vx)*80-s.vw*8)*dt;s.vx+=s.vw*dt;s.velo.rotation.set(cl(s.vz,-.5,.4),-E.my*.35,cl(s.vx,-.4,.4));

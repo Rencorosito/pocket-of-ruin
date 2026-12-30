@@ -126,14 +126,14 @@ function corona(t,E){const M=B.co,s=S,am=E.quieto?.35:1,vel=1+s.eriza*1.2+(E.ph=
    l=1/(Math.hypot(dx,dy,dz)||1);dx*=l;dy*=l;dz*=l;l=ux*dx+uy*dy+uz*dz;ux-=dx*l;uy-=dy*l;uz-=dz*l;l=1/(Math.hypot(ux,uy,uz)||1);ux*=l;uy*=l;uz*=l}}
  M.p.needsUpdate=M.o.needsUpdate=true}
 
-function raices(t,dt,E,P,R){const M=B.ra,c=cos(E.yaw),n=sen(E.yaw),mt=B.m.copy(R.raiz.matrixWorld).invert().multiply(R.torso.matrixWorld).elements,am=E.quieto?.3:1,pt=B.pt;let o=0,an=0;for(const r of B.rz)if(r.k<1)an++;
- const vx=E.x-S.x0,vz=E.z-S.z0;S.x0=E.x;S.z0=E.z;const ux=dt?cl(vx/dt,-2,2)*.16:0,uz=dt?cl(vz/dt,-2,2)*.16:0,hu=Math.max(0,-P.cad[1]-.05);
- for(let i=0;i<NR;i++){const r=B.rz[i],tx=E.x+r.x*c+r.z*n,tz=E.z-r.x*n+r.z*c;
+function raices(t,dt,E,P,R){const M=B.ra,X0=R.raiz.position.x,Z0=R.raiz.position.z,c=cos(E.yaw),n=sen(E.yaw),mt=B.m.copy(R.raiz.matrixWorld).invert().multiply(R.torso.matrixWorld).elements,am=E.quieto?.3:1,pt=B.pt;let o=0,an=0;for(const r of B.rz)if(r.k<1)an++;
+ const vx=X0-S.x0,vz=Z0-S.z0;S.x0=X0;S.z0=Z0;const ux=dt?cl(vx/dt,-2,2)*.16:0,uz=dt?cl(vz/dt,-2,2)*.16:0,hu=Math.max(0,-P.cad[1]-.05);
+ for(let i=0;i<NR;i++){const r=B.rz[i],tx=X0+r.x*c+r.z*n,tz=Z0-r.x*n+r.z*c;
   // la punta queda clavada en el piso; cuando el cuerpo se aleja se alza y repta al sitio nuevo
   if(!r.pw||Math.hypot(tx-r.pw[0],tz-r.pw[1])>1.4){r.pw=[tx,tz];r.k=1}
   if(r.k>=1&&(an<7||Math.hypot(tx-r.pw[0],tz-r.pw[1])>.28)&&Math.hypot(tx-r.pw[0],tz-r.pw[1])>.075+.035*(i%3)){r.k=0;r.de[0]=r.pw[0];r.de[1]=r.pw[1];an++}
   if(r.k<1){r.k=Math.min(1,r.k+dt/(E.v>.8?.2:.3));const k=su(r.k);r.pw[0]=mz(r.de[0],tx+ux,k);r.pw[1]=mz(r.de[1],tz+uz,k);r.al=sen(r.k*PI)*.075}else r.al=0;
-  const wx=r.pw[0]-E.x,wz=r.pw[1]-E.z,fx=wx*c-wz*n-r.x,fz=wx*n+wz*c-r.z;
+  const wx=r.pw[0]-X0,wz=r.pw[1]-Z0,fx=wx*c-wz*n-r.x,fz=wx*n+wz*c-r.z;
   for(let j=0;j<JR;j++){const q=r.q[j],e=q[5],a=j*3,on=am*(sen(t*1.5+r.fa-e*7)*.012+(E.v>.1?sen(t*7+r.fa-e*6)*.012:0))*e*(1-e*.3)+S.tiembla*sen(t*39+i+j)*.004;let x=q[0],y=q[1],z=q[2];
    if(q[3]>0){const Y=y-CIN,X=mt[0]*x+mt[4]*Y+mt[8]*z+mt[12],W=mt[1]*x+mt[5]*Y+mt[9]*z+mt[13],Q=mt[2]*x+mt[6]*Y+mt[10]*z+mt[14];x=mz(x,X,q[3]);y=mz(y,W,q[3]);z=mz(z,Q,q[3])}
    const an_=1+hu*1.3*q[4]*(1-e*.5);x=x*an_+fx*q[4]+on*2*cos(r.fa);z=z*an_+fz*q[4]+on*2*sen(r.fa);y+=r.al*q[4]*(.4+sen(e*PI)*.8)+(e>.9?(sen(t*1.1+r.fa)*.5+.5)*.03*am+S.sube*.05+S.riza*.05:0)+Math.max(0,on)*.5;if(y<.016)y=.016+(.016-y)*.05;pt[a]=x;pt[a+1]=y;pt[a+2]=z}
@@ -143,7 +143,7 @@ function raices(t,dt,E,P,R){const M=B.ra,c=cos(E.yaw),n=sen(E.yaw),mt=B.m.copy(R
 
 function ojos(t,dt,E,P,R){const s=S,q=P.T,g=E.g||{},v=B.v[0],roll=g.mode=='roll'&&g.b;
  // blanco: la bola más rápida sin soltarla; si no, saltos cortos entre tú, la blanca y la mesa
- if(q.mira)s.bl=q.mira;else if(roll){s.bl=g.b;s.bs=t+.3}else if(t>s.bs){const a=Math.random();s.bs=t+.5+Math.random()*1.9;s.bl=E.estado=='tira'?(a<.6&&g.blanca||[E.x*.1,0,E.z*.1]):a<.45?[E.cam[0]*4,2.3,E.cam[1]*4]:a<.8&&g.blanca?g.blanca:[(Math.random()-.5)*1.4,0,(Math.random()-.5)*2.6]}
+ if(q.mira)s.bl=q.mira;else if(!roll&&E.apunta&&E.tiro>.25&&E.mira){s.bl=E.mira;s.bs=t+.3/* la blanca y por dónde va a ir */}else if(roll){s.bl=g.b;s.bs=t+.3}else if(t>s.bs){const a=Math.random();s.bs=t+.5+Math.random()*1.9;s.bl=E.estado=='tira'?(a<.6&&g.blanca||[E.x*.1,0,E.z*.1]):a<.45?[E.cam[0]*4,2.3,E.cam[1]*4]:a<.8&&g.blanca?g.blanca:[(Math.random()-.5)*1.4,0,(Math.random()-.5)*2.6]}
  R.cabeza.updateMatrixWorld(true);R.cabeza.worldToLocal(v.set(s.bl[0],s.bl[1],s.bl[2]));v.x-=OJO[0];v.y-=OJO[1];v.z-=OJO[2];
  const ty=cl(Math.atan2(v.x,Math.max(.05,v.z)),-.5,.5),tp=cl(-Math.atan2(v.y,Math.hypot(v.x,v.z)),-.36,.42),k=1-Math.exp(-dt*(roll?20:34));s.oy=mz(s.oy,ty,k);s.op=mz(s.op,tp,k);const tm=(E.quieto?0:.012)*sen(t*23)*sen(t*3.1);
  B.ojo.rotation.set(mz(s.op,-1.05,s.blanco),s.oy*(1-s.blanco)+tm+s.gira*sen(t*9)*.35,s.blanco*.4,'YXZ');
@@ -165,14 +165,20 @@ const derrite=(P,w,t)=>{P.cad[1]-=.4*w;P.torso[0]+=.22*w;P.torso[2]+=.1*w;P.cabe
 const impone=(P,w,t)=>{P.cad[1]+=.1*w;P.torso[0]-=.1*w;P.cabeza[0]-=.05*w;const q=P.T;q.eriza=Math.max(q.eriza,w);q.sube=w;if(S&&w>.3)q.mira=mio(S.E);q.par=mz(q.par,1.3,w);q.iris=mz(q.iris,1.9,w);q.och=w;q.chi=mz(q.chi,1.25,w);P.boca=Math.max(P.boca,(.35+.25*sen(t*2))*w);P.mano[0].p=mix(P.mano[0].p,[-.52,1.46+.03*sen(t*2),.3],w);P.mano[0].r=mix(P.mano[0].r,[-.9,-.3,0],w);P.mano[0].cierre=mz(.3,.12,w);P.mano[1].p=mix(P.mano[1].p,[.5,1.2,.26],w)};
 const mio=E=>[E.cam[0]*3.6,1.9,E.cam[1]*3.6];
 
-JEFES.ocho={medidas:{cintura:CIN,torso:.42,hombro:.23,cuello:.04,brazo:.35,ante:.36},ruta:{x:1.3,z:1.94},paso:.5,pausa:5,sinPiernas:true,cadaOcio:14,cuerpo,tiro:{inclina:.5},voz:{f:54,ty:'sawtooth',v:.028},
-capa(P,t,dt,E){const q=P.T=caras(),m=cl((E.v||0)/.5,0,1.3),k=E.quieto?.3:1;if(S&&S.E!=E)S=null;
+// un gesto cortado para tirar: lo que quedaba de él se va en 0,35 s. guarda() en cada gesto, resta() al final de la capa
+const canal=P=>[P.cad,P.cadR,P.torso,P.cuello,P.cabeza,P.mano[0].p,P.mano[0].r,P.mano[0].codo,P.mano[1].p,P.mano[1].r],guarda=(P,E,b)=>{E.qda={t:E.t,d:canal(P).map((a,i)=>a.map((v,j)=>v-b[i][j]))}},
+ resta=(P,E)=>{const q=E.qda,u=q&&!E.gesto?1-su((E.t-q.t)/.35):0;if(u>0)canal(P).forEach((a,i)=>a.forEach((v,j)=>{a[j]+=q.d[i][j]*u}))};
+JEFES.ocho={medidas:{cintura:CIN,torso:.42,hombro:.23,cuello:.04,brazo:.35,ante:.36},ruta:{x:1.3,z:1.94},paso:.5,pausa:5,sinPiernas:true,cadaOcio:14,cuerpo,tiro:{inclina:.8,puente:.92,codoAgarre:[1,.4,-.1]},voz:{f:54,ty:'sawtooth',v:.028},
+capa(P,t,dt,E){const q=P.T=caras(),m=cl((E.v||0)/.5,0,1.3),k=E.quieto?.3:1;if(S&&S.E!=E)S=null;if(E.gesto&&E.apunta&&(E.meta==null||E.falta<.35))E.gesto=null;/* al llegar a tirar se corta el gesto; lo que quedaba se va de a poco */
  // ondula: la cadera va para un lado y la cabeza para el otro
  const o=t*(1.05)+m*0,on=.022+.03*m,f=E.paso_=(E.paso_||0)+dt*(1.1+m*3.2);P.cad[0]+=sen(f)*on*.8*k;P.cad[1]+=(sen(f*2)*.008*(1+m)+.004)*k;P.cadR[2]+=sen(f-.5)*on*k;P.torso[1]*=.4;P.torso[2]+=-sen(f-1.1)*on*2.1*k;P.torso[0]+=cos(f*.7)*.02*k-.03+m*.05;P.cabeza[2]+=sen(f-1.9)*on*1.9*k;P.cabeza[1]*=1;
  P.mano[0]={p:[-.45+sen(t*.9)*.015,.86+sen(t*1.3)*.02,.2+sen(f)*.05*m],r:[.95+sen(t*.8)*.1,.15,0],cierre:[0,1,2,3,4].map(j=>.32+.2*sen(t*1.9-j*.75)*k),codo:[-.8,.1,-.5]};
  P.mano[1].p=[.45,1.03+sen(t*1.3)*.012,.22+sen(f+1)*.02*m];P.mano[1].codo=[.8,-.1,-.5];
+ // al tirar se estira sobre sus raíces y asoma el ojo por encima del taco: sin eso el hombro queda a la altura de la mesa
+ if(E.tiro>0){const w=su(E.tiro);P.cad[1]+=.31*w;P.cad[0]*=1-.7*w;P.torso[2]*=1-.7*w;P.cadR[2]*=1-.7*w;P.cabeza[2]*=1-.6*w;P.cuello[0]-=.1*w;q.sube=.35*w}
  if(E.ph===0){q.par=.72;q.cae=.18;q.iris=.8;P.torso[0]+=.08}
  if(E.habla>0){q.tiembla=.16+E.boca*.3;q.par+=E.boca*.1;q.iris+=.12;P.cabeza[0]-=E.boca*.03}
+ resta(P,E);
  if(E.ev=='pierde')derrite(P,su((t-E.evT)/2.2),t);else if(E.ev=='gana')impone(P,su((t-E.evT)/1.1),t)},
 al(t,dt,E,P,R){if(!S||S.E!=E){S={...caras(),E,ft:0,x0:E.x,z0:E.z,yw:E.yaw,oy:0,op:0,bl:[0,0,0],bs:0,pq:2,pt0:9,va:0,gx:0,px:0,py:0,pz:0,pt:0};B.rz.forEach(r=>{r.pw=null})}
  const s=S,q=P.T||caras(),k=1-Math.exp(-dt*11);s.dt=dt;for(const n of['par','inf','iris','eriza','riza','tiembla','cae','onda','toca','sube','chi','gira','blanco','och'])s[n]=mz(s[n],q[n],n=='par'?1-Math.exp(-dt*22):n=='toca'?1-Math.exp(-dt*5):k);s.uno=q.uno>=0?1:0;
@@ -218,5 +224,5 @@ frases:{
  ocio:[$L('Te estoy viendo.'),$L('Baja un poco más.'),$L('No duermo. Practico.'),$L('Piensa. La fosa no tiene reloj.'),$L('Abajo hay más bolas que arriba.'),$L('¿Oyes eso? Es la mesa respirando.'),$L('Uno de mis ojos te tiene cariño.'),$L('Las flores no eran para ti.')]}};
 // si un gesto corta a otro, lo que quedaba del anterior se va en 0,3 s en vez de saltar
 {const Z={q:null,t:-9,t0:0,d:null,r:null},cn=P=>[P.cad,P.cadR,P.torso,P.cuello,P.cabeza,P.mano[0].p,P.mano[0].r,P.mano[1].p,P.mano[1].r],G=JEFES.ocho.gestos;
-for(const n in G){const f=G[n];G[n]=(P,k,w,E)=>{const b=cn(P).map(a=>a.slice());f(P,k,w,E);const c=cn(P);if(Z.q!==E.gesto){Z.r=Math.abs(E.t-Z.t)<.12?Z.d:null;Z.q=E.gesto;Z.t0=E.t}const u=Z.r?1-su((E.t-Z.t0)/.3):0;if(u>0)c.forEach((a,i)=>{for(let j=0;j<3;j++)a[j]+=Z.r[i][j]*u});Z.d=c.map((a,i)=>[a[0]-b[i][0],a[1]-b[i][1],a[2]-b[i][2]]);Z.t=E.t}}}
+for(const n in G){const f=G[n];G[n]=(P,k,w,E)=>{const b=cn(P).map(a=>a.slice()),b0=canal(P).map(a=>a.slice());f(P,k,w,E);const c=cn(P);if(Z.q!==E.gesto){Z.r=Math.abs(E.t-Z.t)<.12?Z.d:null;Z.q=E.gesto;Z.t0=E.t}const u=Z.r?1-su((E.t-Z.t0)/.3):0;if(u>0)c.forEach((a,i)=>{for(let j=0;j<3;j++)a[j]+=Z.r[i][j]*u});Z.d=c.map((a,i)=>[a[0]-b[i][0],a[1]-b[i][1],a[2]-b[i][2]]);Z.t=E.t;guarda(P,E,b0)}}}
 }

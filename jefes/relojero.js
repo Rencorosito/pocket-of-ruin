@@ -12,6 +12,15 @@ const mano=(P,i,p,r,c,w,co)=>{const m=P.mano[i];for(let k=0;k<3;k++){m.p[k]=mz(m
 // punto del cuerpo → mundo, para que mire lo que tiene en la mano
 const mundo=(E,x,y,z)=>{const c=Math.cos(E.yaw),s=Math.sin(E.yaw);return[E.x+x*c+z*s,y-.85,E.z-x*s+z*c]};
 const cae=(P,w)=>{P.torso[0]+=.26*w;P.torso[2]+=.1*w;P.cuello[0]+=.2*w;P.cabeza[0]+=.4*w;P.cabeza[2]+=.2*w;P.cad[1]-=.05*w;P.cad[2]-=.2*w;P.boca=Math.max(P.boca,.35*w);if(w>.5)P.mira=null;mano(P,0,[-.27,.62,.12],[1.5,0,.2],.15,w,[-.6,0,-.7]);mano(P,1,[.32,.98,.3],null,null,w)};
+// si le toca tirar a mitad de un gesto, la base salta el reloj del gesto: aquí se congela donde iba y se deshace suave
+const copia=P=>({q:['torso','cuello','cabeza','cad','cadR','gorro'].map(n=>[n,P[n].slice()]),m:P.mano.map(m=>({p:[...m.p],r:[...m.r],codo:[...m.codo],c:m.cierre})),tp:P.taco.p.slice(),boca:P.boca,mira:P.mira});
+const corta=(n,f,fin,ap)=>(P,k,w,E)=>{const q=E.gesto;if(q.tc==null&&E.apunta&&k-(q.k0||0)>.06){q.tc=E.t;fin&&fin(n,E,q)}if(q.tc==null){q.k0=k;return f(P,k,w,E)}
+ const k0=q.k0||0,c=1-su((E.t-q.tc)/.3);if(c<=0||!k0)return;const o=copia(P),me=(a,b)=>a.map((x,i)=>x+(b[i]-x)*c),l5=x=>Array.isArray(x)?x:[x,x,x,x,x];f(P,k0,su(Math.min(k0/.18,(1-k0)/.25)),E);
+ for(const[n,v]of o.q)P[n]=me(v,P[n]);P.mano.forEach((m,i)=>{const a=o.m[i];m.p=me(a.p,m.p);m.r=me(a.r,m.r);m.codo=me(a.codo,m.codo);m.cierre=me(l5(a.c),l5(m.cierre))});P.taco.p=me(o.tp,P.taco.p);P.boca=o.boca+(P.boca-o.boca)*c;P.mira=o.mira;ap(P,E,c)};
+// la mano del taco: nunca encima de la mesa mientras camina, y se abre a un lado al bajar o subir el taco para librar cadera y cara
+const libra=(P,E,dt,ab)=>{const m=P.mano[1],c=Math.cos(E.yaw),s=Math.sin(E.yaw),X=E.x+(E.ax_||0),Z=E.z+(E.az_||0),x=X+m.p[0]*c+m.p[2]*s,z=Z-m.p[0]*s+m.p[2]*c,a=.88-Math.abs(x),b=1.53-Math.abs(z),o=E.lb||(E.lb=[0,0]),q=1-Math.exp(-dt*8),f=1-su(E.tiro||0),en=a>0&&b>0,dx=en&&a<b?Math.sign(x)*a:0,dz=en&&a>=b?Math.sign(z)*b:0;o[0]+=(dx*c-dz*s-o[0])*q;o[1]+=(dx*s+dz*c-o[1])*q;m.p=[m.p[0]+o[0]*f+ab*su((E.tiro||0)*3),m.p[1],m.p[2]+o[1]*f]};
+// al tirar se corre a un lado para que el taco pase junto a la cadera y no por dentro del cuerpo. L = distancia a la línea del tiro
+const hazte=(E,dt,L)=>{const a=E.apunta;if(!a||E.meta!=null||a.t>.6)return;const x=E.x+(E.ax_||0)-a.x,z=E.z+(E.az_||0)-a.z,e=(x*a.dz-z*a.dx+L)*Math.min(1,dt*9);if(e>0){E.ax_=(E.ax_||0)-a.dz*e;E.az_=(E.az_||0)+a.dx*e}};
 let B=null; // piezas móviles
 const HS=1.13;
 
@@ -183,7 +192,7 @@ function cuerpo(h,R){const T=h.THREE,{g,caja,cil,bola,cono}=h,az=h.azar,raiz=R.r
  h.m(tc,cil(.0125,.0075,.93,8),ma,0,0,.475,X);h.m(tc,cil(.017,.0135,.36,8),ro,0,0,1.12,X);h.m(tc,cil(.008,.0075,.02,8),h.mat('rj_punta',{color:'#e8e2d0'}),0,0,.01,X);for(const z of[.94,1.06,1.18,1.3])h.m(tc,cil(.0195,.0195,z==.94?.03:.016,8),la,0,0,z,X);
  const lt=h.g(tc,0,0,1.3);h.m(lt,cil(.009,.012,.06,6),la,0,0,.03,X);for(const s of[-1,1])h.m(lt,new T.TorusGeometry(.031,.0095,5,9),la,s*.034,0,.09,X);
  h.fija(tc,.005);h.fija(lt,.005);
- B={T,R,E,pq:[0,1,2,3,4,5].map(()=>new T.Quaternion()),cejas,zoom,lupa,reloj,aguja,resortes,falda,lt,rp:reloj.position.clone(),m:new T.Matrix4(),n:new T.Matrix4(),v:new T.Vector3(),q:new T.Quaternion(),q0:new T.Quaternion(),e:new T.Euler(),s:new T.Vector3(),d:new T.Vector3(),a:new T.Vector3(0,0,1),of:new T.Matrix4().compose(new T.Vector3(0,-.07,.085),new T.Quaternion().setFromEuler(new T.Euler(PI/2-.35,0,0)),new T.Vector3(1.15,1.15,1.15))};
+ B={T,E,cejas,zoom,lupa,reloj,aguja,resortes,falda,lt,rp:reloj.position.clone(),m:new T.Matrix4(),n:new T.Matrix4(),v:new T.Vector3(),q:new T.Quaternion(),q0:new T.Quaternion(),e:new T.Euler(),s:new T.Vector3(),d:new T.Vector3(),a:new T.Vector3(0,0,1),of:new T.Matrix4().compose(new T.Vector3(0,-.07,.085),new T.Quaternion().setFromEuler(new T.Euler(PI/2-.35,0,0)),new T.Vector3(1.15,1.15,1.15))};
 }
 
 const gestos={
@@ -212,8 +221,10 @@ const gestos={
  // se aceita el codo: gira la muñeca de latón y la escucha
  escucha(P,k,w,E){mano(P,0,[-.25,1.55,.3],[-1.35,1.1,tic(k,10,.5)*2*PI*.5-.8],[.2+.6*(tic(k,5)*5%2),.3,.4,.2,.3],w,[-.9,-.5,.1]);P.cabeza[2]+=.24*w;P.cabeza[1]-=.2*w;P.mira=null;E.exc=Math.max(E.exc||0,1.5);E.cj=.6*w}};
 
+for(const n in gestos)gestos[n]=corta(n,gestos[n],(n,E)=>{if(n=='revienta'&&!E.roto){E.roto=1;E.rt=E.t}},(P,E,c)=>{for(const q of['rl','lu','zm','rev','vis','cj'])E[q]*=c;if(P.tq)P.tq[0]*=c});
+
 JEFES.relojero={medidas:{cintura:.95,torso:.44,hombro:.205,cuello:.085,brazo:.29,ante:.29,cadera:.088,muslo:.43,canilla:.42,pie:.08},
- ruta:{x:1.2,z:1.84},paso:.6,zancada:.62,alza:1.25,pausa:3.5,cuerpo,gestos,cadaOcio:11,voz:{f:215,ty:'square',v:.011},tiro:{inclina:.95},
+ ruta:{x:1.2,z:1.84},paso:.6,zancada:.62,alza:1.25,pausa:3.5,cuerpo,gestos,cadaOcio:11,voz:{f:215,ty:'square',v:.011},tiro:{inclina:.88,codoAgarre:[1,.35,0]},
  reac:{entra:{g:'hora',d:3},metes:['palmada','dedo'],metesVarias:{g:'palmada',d:2},fallas:['risa','dedo',{g:'hora',d:2.2}],falta:{g:'risa',d:2.2},blanca:{g:'risa',d:2.4},tuOcho:{g:'lentes',d:2.4},mete:['risa',{g:'cuerda',d:2.2}],falla:{g:'palmada',d:1.8},suFalta:{g:'escucha',d:2.2},suOcho:{g:'lentes',d:2.2},jugada:{g:'rebobina',d:2.4},fase2:{g:'apura',d:2.6},quiebra:{g:'revienta',d:3},gana:{g:'reverencia',d:3.2},pierde:{g:'apaga',d:4.5}},
  ocio:['hora','cuerda','lentes','apura','escucha','dedo'],
  pasa(n,x,E){E.exc=Math.max(E.exc||0,{metes:1.2,metesVarias:2.2,mete:1.6,blanca:1.8,falta:1.5,fase2:3,jugada:3,gana:3}[n]||.6);if(n=='pierde'){E.muere=E.t;E.meta=null;E.vel=0;E.sig=E.ocio=1e9;E.llega&&E.llega()}if(n=='jugada')E.jt=E.t},
@@ -225,9 +236,7 @@ JEFES.relojero={medidas:{cintura:.95,torso:.44,hombro:.205,cuello:.085,brazo:.29
   // encorvado; al tirar el cuello se endereza
   P.torso[0]+=.52*(1-an);P.cuello[0]+=.4*(1-an*.75);P.cad[2]-=.08*(1-an);P.cad[1]-=.01;
   const m=P.mano[0];m.p[0]+=.05;m.p[1]+=.13;m.p[2]+=.2;m.r=[.75,.35,.1];m.cierre=[.55,.5,.45,.35,.3];m.codo=[-.7,-.1,-.55];
-  // si la mano de atrás no alcanza el taco de la mesa, gira la cadera y se estira hasta tocarlo
-  if(!an)E.alc=0;else{const c=g.cue,q=E.apunta;if(c&&q&&B&&E.tiro>.6){const a=B.v.setFromMatrixPosition(B.R.brazos[1].agarre.matrixWorld),l=cl((c.x-a.x)*q.dx+(c.z-a.z)*q.dz,1,1.4);if(Math.hypot(c.x-q.dx*l-a.x,c.z-q.dz*l-a.z)>.075)E.alc=Math.min(1,(E.alc||0)+dt*2.2)}
-   const k=(E.alc||0)*an;P.cadR[1]-=.8*k;P.cadR[0]+=.22*k;P.cad[0]-=.07*k;P.cad[2]+=.06*k}
+  hazte(E,dt,.25);libra(P,E,dt,.3);
   // tic, tac
   if(!qu&&E.muere==null){const s=vaiven(t*2,1,.16),f=(t*2)%1,r=Math.exp(-f*9)*Math.sin(f*34),k=1-an*.8;P.cabeza[2]+=(s*.045+r*.03)*k;P.torso[2]+=s*.014*k;P.torso[1]+=r*.02*k;m.p[1]+=r*.012;m.r[2]+=s*.08;
    if(E.v>.15){P.torso[2]+=E.osc*.07;P.cabeza[0]+=(E.golpe||0)*.05}}
@@ -237,9 +246,6 @@ JEFES.relojero={medidas:{cintura:.95,torso:.44,hombro:.205,cuello:.085,brazo:.29
   // muerto de cuerda: se queda caído aunque acabe el gesto
   if(E.muere!=null&&!(E.gesto&&E.gesto.n=='apaga'&&E.gesto.t+dt<E.gesto.dur)&&t-E.muere>.5){cae(P,1);E.fr=0;P.torso[0]+=Math.sin(t*1.1)*.008}},
  al(t,dt,E,P,R){if(!B)return;const qu=E.quieto,C=R.cabeza,w=su(E.tiro||0);
-  // al agarrar o soltar el taco de la mesa los codos cambian de lado: se suaviza para que no salten
-  {if(E.ti!=null&&E.ti!=E.tiro)E.sv=.3;E.ti=E.tiro;const k=E.sv>0&&!qu?1-Math.exp(-dt*(12+(.3-E.sv)*60)):1;E.sv=Math.max(0,(E.sv||0)-dt);let j=0;for(const b of R.brazos)for(const o of[b.hombro,b.codo,b.muneca]){const q=B.pq[j++];if(E.pq)o.quaternion.copy(B.q.copy(q).slerp(o.quaternion,k));q.copy(o.quaternion)}E.pq=1;
-   if(k<1&&R.taco.visible){R.brazos[1].hombro.updateWorldMatrix(true,true);const q=B.v.setFromMatrixPosition(R.brazos[1].agarre.matrixWorld);R.raiz.worldToLocal(q);R.taco.position.set(q.x+P.taco.p[0],Math.max(1.46,q.y+.42)+P.taco.p[1],q.z+P.taco.p[2])}}
   // la cabeza gira por muescas y rebota un poco en cada una
   {const b=P.torso[0]+P.cuello[0]+P.cadR[0];let yw=0,pi=Math.min(b,.95);if(P.mira){B.v.set(...P.mira);R.raiz.worldToLocal(B.v);const o=B.s.setFromMatrixPosition(C.matrixWorld);R.raiz.worldToLocal(o);B.v.sub(o);yw=cl(Math.atan2(B.v.x,B.v.z),-1.1,1.1);pi=cl(-Math.atan2(B.v.y-.15,Math.hypot(B.v.x,B.v.z)),-.35,.5)}
    const h=Math.min(dt,.033);for(const[k,x,p]of[['y',yw,.24],['p',pi,.14]]){const o='h'+k,v='v'+k,m='m_'+k;if(E[m]==null||Math.abs(x-E[m])>p*.62)E[m]=qu?x:Math.round(x/p)*p;if(E[o]==null){E[o]=x;E[v]=0}if(qu)E[o]=mz(E[o],x,1-Math.exp(-dt*6));else for(let i=0;i<2;i++){E[v]+=((E[m]-E[o])*900-E[v]*24)*h/2;E[o]+=E[v]*h/2}}
@@ -259,7 +265,9 @@ JEFES.relojero={medidas:{cintura:.95,torso:.44,hombro:.205,cuello:.085,brazo:.29
   // vuelo del mandil
   E.fv=mz(E.fv||0,-(E.v||0)*.4-w*.12,1-Math.exp(-dt*5));B.falda.rotation.set(E.fv+(E.golpe||0)*.03,0,(E.osc||0)*-.07);
   // taco fuera de lo vertical
-  if(P.tq&&R.taco.visible){const[k0,x,y,z,gr]=P.tq,k=k0;R.brazos[1].muneca.updateMatrixWorld(true);const q=B.v.setFromMatrixPosition(R.brazos[1].agarre.matrixWorld);R.raiz.worldToLocal(q);const g0=Math.max(1.46,q.y+.42)-q.y,d=B.d.set(x*k,mz(-1,y,k),z*k+Math.sin(PI*k)*.75).normalize(),G=mz(g0,gr,k);R.taco.position.copy(q).addScaledVector(d,-G);R.taco.quaternion.setFromUnitVectors(B.a,d)}},
+  if(P.tq&&R.taco.visible){const[k0,x,y,z,gr]=P.tq,k=k0;R.brazos[1].muneca.updateMatrixWorld(true);const q=B.v.setFromMatrixPosition(R.brazos[1].agarre.matrixWorld);R.raiz.worldToLocal(q);const g0=Math.max(1.46,q.y+.42)-q.y,d=B.d.set(x*k,mz(-1,y,k),z*k+Math.sin(PI*k)*.75).normalize(),G=mz(g0,gr,k);R.taco.position.copy(q).addScaledVector(d,-G);R.taco.quaternion.setFromUnitVectors(B.a,d)}
+  // al bajar o subir el taco la punta se abre hacia afuera: si no, le cruza la cara
+  if(w>0&&R.taco.visible){const q=R.raiz.worldToLocal(B.v.setFromMatrixPosition(R.brazos[1].agarre.matrixWorld));B.q.setFromAxisAngle(B.a,-.3*su(w*3));R.taco.position.sub(q).applyQuaternion(B.q).add(q);R.taco.quaternion.premultiply(B.q)}},
  frases:{
   entra:[$L('Llegas tarde. Igual te estaba esperando.'),$L('Aquí el tiempo corre. Tú también deberías.'),$L('Quince segundos por tiro. Ya van dos.')],
   metes:[$L('Hasta un reloj parado acierta.'),$L('Entró. Un segundo de gloria. Ya pasó.'),$L('Bien. Lo anoto en la agenda de sustos.'),$L('Eso suena a engranaje mal puesto.'),$L('Disfrútala. Las cosas duran poco.'),$L('Qué puntual. Me molesta.'),$L('Una menos. Tic.')],

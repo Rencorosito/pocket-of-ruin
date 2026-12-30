@@ -150,8 +150,20 @@ function cuerpo(h,R){const T=h.THREE,M=R.M,hu=[],L=[];R.raiz.updateMatrixWorld(t
 const lis=c=>Array.isArray(c)?c:[c,c,c,c,c];
 const ma=(P,i,w,p,r,c,co)=>{const m=P.mano[i];m.p=m3(m.p,p,w);if(r)m.r=m3(m.r,r,w);if(c!=null)m.cierre=m3(lis(m.cierre),lis(c),w);if(co)m.codo=m3(m.codo,co,w)};
 const PU=1,IZ=[.95,.95,.95,0,.7],DE=[0,.95,.95,.95,.7],AB=.06;// puño, índice izquierdo, índice derecho, mano abierta
-const mio=E=>E.ar||(E.ar={pi:1,vel:0,oi:0,lado:1,ap:0,go:0,ro:0,tp:0,bx:0,bz:0,ca:0,ol:0,lx:0});
+const mio=E=>E.ar||(E.ar={pi:1,vel:0,oi:0,lado:1,go:0,ro:0,bx:0,bz:0,ca:0,ol:0});
 const golpe=(E,f)=>{mio(E).go=Math.max(mio(E).go,f)};
+// si le toca tirar a mitad de un gesto, la base salta el reloj del gesto: aquí se congela donde iba y se deshace suave
+const copia=P=>({q:['torso','cuello','cabeza','cad','cadR','gorro'].map(n=>[n,P[n].slice()]),m:P.mano.map(m=>({p:[...m.p],r:[...m.r],codo:[...m.codo],c:m.cierre})),tp:P.taco.p.slice(),boca:P.boca,mira:P.mira});
+const corta=(n,f,fin,ap)=>(P,k,w,E)=>{const q=E.gesto;if(q.tc==null&&E.apunta&&k-(q.k0||0)>.06){q.tc=E.t;fin&&fin(n,E,q)}if(q.tc==null){q.k0=k;return f(P,k,w,E)}
+ const k0=q.k0||0,c=1-su((E.t-q.tc)/.3);if(c<=0||!k0)return;const o=copia(P),me=(a,b)=>a.map((x,i)=>x+(b[i]-x)*c),l5=x=>Array.isArray(x)?x:[x,x,x,x,x];f(P,k0,su(Math.min(k0/.18,(1-k0)/.25)),E);
+ for(const[n,v]of o.q)P[n]=me(v,P[n]);P.mano.forEach((m,i)=>{const a=o.m[i];m.p=me(a.p,m.p);m.r=me(a.r,m.r);m.codo=me(a.codo,m.codo);m.cierre=me(l5(a.c),l5(m.cierre))});P.taco.p=me(o.tp,P.taco.p);P.boca=o.boca+(P.boca-o.boca)*c;P.mira=o.mira;ap(P,E,c)};
+// la mano del taco: nunca encima de la mesa mientras camina, y se abre a un lado al bajar o subir el taco para librar cadera y cara
+const libra=(P,E,dt,ab,kk)=>{const m=P.mano[1],c=Math.cos(E.yaw),s=Math.sin(E.yaw),f=(1-su(E.tiro||0))*kk,p=[...m.p];
+ // entre la baranda y su panza hay poco sitio: se busca un hueco a su costado que no toque ninguna de las dos
+ for(let i=0;i<4;i++){const x=E.x+(E.ax_||0)+p[0]*c+p[2]*s,z=E.z+(E.az_||0)-p[0]*s+p[2]*c,a=.88-Math.abs(x),b=1.53-Math.abs(z);if(a<=0||b<=0)break;const dx=a<b?Math.sign(x)*a:0,dz=a<b?0:Math.sign(z)*b;p[0]=Math.max(p[0]+dx*c-dz*s,Math.sqrt(Math.max(0,.2-p[2]*p[2])));p[2]+=dx*s+dz*c}
+ const o=E.lb||(E.lb=[0,0]),q=1-Math.exp(-dt*8);o[0]+=(p[0]-m.p[0]-o[0])*q;o[1]+=(p[2]-m.p[2]-o[1])*q;m.p=[m.p[0]+o[0]*f,m.p[1],m.p[2]+o[1]*f];m.p[0]+=ab*su((E.tiro||0)*3)};
+// al tirar se corre a un lado para que el taco pase junto a la cadera y no por dentro del cuerpo. L = distancia a la línea del tiro
+const hazte=(E,dt,L)=>{const a=E.apunta;if(!a||E.meta!=null||a.t>.6)return;const x=E.x+(E.ax_||0)-a.x,z=E.z+(E.az_||0)-a.z,e=(x*a.dz-z*a.dx+L)*Math.min(1,dt*9);if(e>0){E.ax_=(E.ax_||0)-a.dz*e;E.az_=(E.az_||0)+a.dx*e}};
 const suelta=(P,w)=>{P.apoya=Math.max(P.apoya||0,w)};// deja el taco contra el hombro para usar las dos manos
 const CDL=[-.8,-.3,-.35],CDR=[.8,-.3,-.35];
 
@@ -193,33 +205,25 @@ const gestos={
 };
 
 // el ring deja 20 cm entre la baranda y las cuerdas: camina con el taco cruzado al pecho, como en su retrato, y así nada atraviesa la mesa
-const TX=[[-.5,-.5,.1],[.7,.6,-.4]];// codos que usa la base al tirar
-function lleva(P,dt,E,a,g){const s=Math.sin(E.yaw),c=Math.cos(E.yaw),vx=cl(E.x,-.83,.83)-E.x,vz=cl(E.z,-1.47,1.47)-E.z,d=Math.hypot(vx,vz)||1,fr=(vx*s+vz*c)/d,Q=P.mano;
+function lleva(P,dt,E,a){const s=Math.sin(E.yaw),c=Math.cos(E.yaw),vx=cl(E.x,-.83,.83)-E.x,vz=cl(E.z,-1.47,1.47)-E.z,d=Math.hypot(vx,vz)||1,fr=(vx*s+vz*c)/d,Q=P.mano;
  // quieto y de frente a la baranda corta: taco más pegado al cuerpo
  a.fr=mx(a.fr||0,cl(fr)*su((.36-d)/.1),1-Math.exp(-dt*8));Q[1].p[2]-=.1*a.fr;Q[0].p[2]-=.03*a.fr;Q[0].p[1]+=.06;
- if(!a.cu){a.cu=1;Object.defineProperty(E,'cu',{get:()=>null,set(){}})}// las manos al tirar las pone este archivo, no la base
- const mia=!(g.cueVe&&g.suyo),an=E.apunta;a.po=cl((a.po||0)+cl((mia&&E.v>.12&&!E.gesto&&!an&&!(E.tiro>0)&&!E.quieto?1:0)-(a.po||0),-dt*2.6,dt*2.6));
- if(a.po>0){const w=su(a.po),y=E.osc*.03;ma(P,0,w,[-.27,1.03+y,.33],[0,.1,.5],.95,[-.8,-.5,-.35]);ma(P,1,w,[.3,1.36-y,.34],[0,-.1,.5],.95,[.85,-.45,-.3]);P.taco.p=m3(P.taco.p,[0,0,0],w)}
- // tiro: elige una vez dónde agarra el taco (así no salta de un sitio a otro) y, al soltar, manos y taco parten de donde quedaron
- a.cd=cl((a.cd||0)+(an&&(E.meta==null||E.falta<.3)?dt:-dt)/.35);if(an&&a.cd>0)Q.forEach((m,i)=>m.codo=m3(m.codo,TX[i],su(a.cd)));
- const rx=E.rx==null?E.x:E.rx,rz=E.rz==null?E.z:E.rz,lo=(x,y,z)=>[(x-rx)*c-(z-rz)*s,y+.85,(x-rx)*s+(z-rz)*c],gi=y=>Math.atan2(Math.sin(y-E.yaw),Math.cos(y-E.yaw)),lista=an&&E.meta==null&&(E.tiro>0||g.cueVe);
- if(lista){{const v=g.cueVe&&g.suyo,o=v?[g.cue.x,g.cue.y,g.cue.z]:[an.x-an.dx*.09,.044,an.z-an.dz*.09];a.cq=!a.cq||E.tiro<.02?o:m3(a.cq,o,1-Math.exp(-dt*16))}const h=Math.atan2(an.dx,an.dz),q=a.cq,yq=Math.atan2(-E.x*.5+(an.x-an.dx*.6-E.x),an.z-an.dz*.6-E.z),yf=yq+cl(Math.atan2(Math.sin(h-yq),Math.cos(h-yq)),-.55,.55),S1=Math.sin(yf),C1=Math.cos(yf);
-  if(!a.kz||a.kq!=an){a.kq=an;let mi=9;a.kz=[.6,1.2];const D1=(e,z)=>Math.hypot(q[0]-an.dx*z-E.x-e*.27*C1-.27*S1,q[1]-.4,q[2]-an.dz*z-E.z+e*.27*S1-.27*C1);for(let z=.42;z<.93;z+=.05){const p=Math.abs(D1(-1,z)-.5)+z*.06;if(p<mi){mi=p;a.kz[0]=z}}mi=9;for(let z=Math.max(1,a.kz[0]+.3);z<1.41;z+=.05){const p=Math.abs(D1(1,z)-.46);if(p<mi){mi=p;a.kz[1]=z}}}
-  a.fin={h:a.kz.map((z,i)=>({p:lo(q[0]-an.dx*z,q[1]+(i?.03:.02),q[2]-an.dz*z),r:i?[0,gi(h-PI/2+.3),.2]:[.1,gi(h),0],ci:i?.9:.25})),c:lo(...q),d:gi(Math.atan2(-an.dx,-an.dz))}}
- if(!an){a.kz=null;if(E.tiro>0)E.tiro=Math.min(1,E.tiro+dt*1.5);else a.fin=a.cq=null}
- if(a.fin&&(E.tiro>0||lista)){const w=su(E.tiro+(lista?dt*3:-dt*3.2));a.fin.h.forEach((m,i)=>{ma(P,i,w,m.p,m.r,m.ci);const o=Q[i].codo,x=[i?1.1:-1,.05,-.35];/* el codo gira por fuera */Q[i].codo=an?m3(o,TX[i],w):w<.5?m3(o,x,w*2):m3(x,TX[i],w*2-1)})}}
+ // al llegar a su tiro lo endereza antes de agacharse
+ /* primero lo levanta y después lo cruza, para pasar por encima de la baranda */a.po=cl((a.po||0)+cl((E.v>.12&&!E.gesto&&(!E.apunta||E.meta!=null&&E.falta>.55)&&!(E.tiro>0)&&!E.quieto?1:0)-(a.po||0),-dt*2,dt*2));
+ if(a.po>0){const w=su(a.po),y=E.osc*.03,l=Math.sin(a.po*PI)*.26;ma(P,0,w,[-.27,1.12+y+l,.33],[0,.1,.5],.95,[-.8,-.5,-.35]);ma(P,1,w,[.3,1.44-y+l,.34],[0,-.1,.5],.95,[.85,-.45,-.3]);P.taco.p=m3(P.taco.p,[0,0,0],w)}
+}
 // si un gesto corta a otro, parte de la pose en que quedó el anterior
-for(const n in gestos){const f=gestos[n];gestos[n]=(P,k,w,E)=>{f(P,k,w,E);const a=mio(E);if(a.gq!==E.gesto){a.gq=E.gesto;a.gt=E.t;a.de=a.ul&&E.t-a.ut<.1?a.ul:null}
+for(const n in gestos){const f=corta(n,gestos[n],null,(P,E,c)=>{for(const q of['cachete','pitoSube','apoya','olfa'])P[q]*=c});gestos[n]=(P,k,w,E)=>{f(P,k,w,E);const a=mio(E);if(a.gq!==E.gesto){a.gq=E.gesto;a.gt=E.t;a.de=a.ul&&E.t-a.ut<.1?a.ul:null}
  if(a.de){const u=su((E.t-a.gt)/.32),d=a.de;if(u>=1)a.de=null;else{P.mano.forEach((m,i)=>{const o=d.m[i];m.p=m3(o.p,m.p,u);m.r=m3(o.r,m.r,u);m.codo=m3(o.codo,m.codo,u);m.cierre=m3(lis(o.cierre),lis(m.cierre),u)});for(const q of['torso','cuello','cabeza','cad'])P[q]=m3(d[q],P[q],u);P.apoya=mx(d.apoya,P.apoya||0,u);P.taco.p=m3(d.tp,P.taco.p,u)}}
  a.ut=E.t;a.ul={m:P.mano.map(m=>({p:m.p,r:m.r,codo:m.codo,cierre:m.cierre})),torso:P.torso.slice(),cuello:P.cuello.slice(),cabeza:P.cabeza.slice(),cad:P.cad.slice(),apoya:P.apoya||0,tp:P.taco.p.slice()}}}
-function capa(P,t,dt,E){const a=mio(E),ca=cl((E.v||0)/.45),g=E.g||{};P.apoya=0;P.cachete=0;P.pitoSube=0;P.toalla=-1;P.olfa=0;a.silba=0;a.go*=Math.exp(-dt*7);
+function capa(P,t,dt,E){const a=mio(E),ca=a.cv=mx(a.cv||0,cl((E.v||0)/.45),1-Math.exp(-dt*9)),g=E.g||{};P.apoya=0;P.cachete=0;P.pitoSube=0;P.toalla=-1;P.olfa=0;a.silba=0;a.go*=Math.exp(-dt*7);
  // gira despacio, como corresponde a su peso
  if(a.yw==null)a.yw=E.yaw;{const d=Math.atan2(Math.sin(E.yaw-a.yw),Math.cos(E.yaw-a.yw));E.yaw=a.yw+=cl(d,-3.4*dt,3.4*dt)}
  // mole encorvada: hombros que ruedan, cadera que cae con cada pisotón
  P.torso[0]+=.09;P.cuello[0]+=.12;P.torso[1]+=E.osc*.17*ca;P.torso[2]+=E.osc*.085*ca+Math.sin(t*.8)*.014;P.cadR[2]-=E.osc*.05*ca;P.cad[0]-=E.osc*.045*ca;P.cad[1]-=a.go*.045;P.torso[0]+=a.go*.07+Math.max(0,Math.sin(t*1.7))*.012;P.cabeza[2]-=E.osc*.06*ca;
  P.mano[0]={p:[-.4-ca*.02,.95+Math.abs(E.osc)*.04*ca,.13-E.osc*.24*ca],r:[1.15-E.osc*.3*ca,.25,.15],cierre:.62,codo:[-.35,-.05,-.92]};
  P.mano[1].p=[.41,1.1-a.go*.04,.24+E.osc*.05*ca];P.mano[1].codo=[.4,-.45,-.8];P.taco.p[1]+=Math.max(0,E.osc)*.06*ca;
- lleva(P,dt,E,a,g);
+ lleva(P,dt,E,a);hazte(E,dt,.32);libra(P,E,dt,.3,1-su((a.po||0)*2-1));
  // oye: pone la oreja hacia la bola; si no rueda nada, ladea la cabeza a saltos y olfatea
  let b=g.mode=='roll'&&g.b;if(b){if(!a.ol){a.ol=1;const r=Math.atan2(b[0]-E.x,b[2]-E.z)-E.yaw;a.lado=Math.sin(r)>0?-1:1;a.bx=b[0];a.bz=b[2]}if(Math.hypot(b[0]-a.bx,b[2]-a.bz)>.12)a.oi=1;a.bx=b[0];a.bz=b[2];const q=Math.atan2(b[0]-E.x,b[2]-E.z)+a.lado*.85;P.mira=[E.x+Math.sin(q)*2,.7,E.z+Math.cos(q)*2]}else a.ol=0;
  a.oi*=Math.exp(-dt*5);a.ro+=((b?a.lado*.3:Math.sin(Math.floor(t*.55)*2.7)*.17)-a.ro)*(1-Math.exp(-dt*9));P.cabeza[2]+=a.ro;P.cabeza[0]-=a.oi*.16;P.cuello[0]+=b?.08:0;
@@ -238,12 +242,16 @@ function al(t,dt,E,P,R){const a=mio(E),[A,B,C,D_,F,G]=S.v,raiz=R.raiz,[q1,q2,q3]
  // piernas de la rodilla en tierra
  if(a.ki>.003){const w=a.ki;[[0,-1.5,1.5,0],[1,-.02,1.56,.95]].forEach(([i,f,r,p])=>{const l=R.piernas[i];l.ingle.quaternion.slerp(q1.setFromEuler(eu.set(f,l.e*.16,0)),w);l.rodilla.quaternion.slerp(q1.setFromEuler(eu.set(r,0,0)),w);l.pie.quaternion.slerp(q1.setFromEuler(eu.set(p,0,0)),w)})}
  // taco apoyado en el hombro cuando necesita las dos manos
- a.ap=P.apoya||0;if(a.ap>0&&R.taco.visible){const w=a.ap;R.taco.position.lerp(A.set(.43,1.47,-.06),w);R.taco.rotation.set(mx(R.taco.rotation.x,PI/2-.13,w),mx(R.taco.rotation.y,0,w),0)}
- // cruzado al pecho entre las dos manos, o todavía sobre la mesa después del golpe
- if(R.taco.visible&&(a.po>0||E.tiro>0&&a.fin)){raiz.updateMatrixWorld(true);const Y=C.set(0,0,1).applyEuler(R.taco.rotation),po=(p,d,w)=>{R.taco.position.lerp(p,w);Y.lerp(d,w).normalize()};
-  if(a.po>0){const w=su(a.po),p0=raiz.worldToLocal(A.setFromMatrixPosition(R.brazos[0].agarre.matrixWorld)),p1=raiz.worldToLocal(B.setFromMatrixPosition(R.brazos[1].agarre.matrixWorld));p0.sub(p1).normalize();p1.addScaledVector(p0,-.52);po(p1,p0,w)}
-  if(E.tiro>0&&a.fin){const w=su(E.tiro),an=a.fin.d;A.set(...a.fin.c);po(A,B.set(Math.sin(an),.04,Math.cos(an)),w)}
-  R.taco.quaternion.setFromUnitVectors(D_.set(0,0,1),Y)}
+ if(P.apoya>0&&R.taco.visible){const w=P.apoya;R.taco.position.lerp(A.set(.43,1.47,-.06),w);R.taco.rotation.set(mx(R.taco.rotation.x,PI/2-.13,w),mx(R.taco.rotation.y,0,w),0)}
+ // cruzado al pecho entre las dos manos
+ if(R.taco.visible&&a.po>0){raiz.updateMatrixWorld(true);const Y=C.set(0,0,1).applyEuler(R.taco.rotation),w=su(a.po),p0=raiz.worldToLocal(A.setFromMatrixPosition(R.brazos[0].agarre.matrixWorld)),p1=raiz.worldToLocal(B.setFromMatrixPosition(R.brazos[1].agarre.matrixWorld));p0.sub(p1).normalize();p1.addScaledVector(p0,-.52);
+  R.taco.position.lerp(p1,w);R.taco.quaternion.setFromUnitVectors(D_.set(0,0,1),Y.lerp(p0,su(a.po*2-1)).normalize())}
+ {const w=su(E.tiro||0);if(w>0){
+  // al bajar o subir el taco la punta se abre hacia afuera: si no, le cruza la cara
+  if(R.taco.visible){const q=raiz.worldToLocal(A.setFromMatrixPosition(R.brazos[1].agarre.matrixWorld));q1.setFromAxisAngle(D_.set(0,0,1),-.3*su(w*3));R.taco.position.sub(q).applyQuaternion(q1).add(q);R.taco.quaternion.premultiply(q1)}
+  // la cabeza se nivela con el piso: girada en el cuello inclinado parecía rota
+  const c=raiz.worldToLocal(B.setFromMatrixPosition(R.cabeza.matrixWorld)),m=raiz.worldToLocal(C.set(...(P.mira||[0,1,0]))).sub(c),k=a.hy==null?1:1-Math.exp(-dt*6);a.hy=mx(a.hy||0,cl(Math.atan2(m.x,m.z),-.95,.95),k);
+  raiz.getWorldQuaternion(q1);R.cuello.getWorldQuaternion(q2).invert().multiply(q1).multiply(q3.setFromEuler(eu.set(.05+P.olfa*-.08-a.oi*.12,a.hy,a.ro*.6,'YXZ')));R.cabeza.quaternion.slerp(q2,w)}else a.hy=null}
  raiz.updateMatrixWorld(true);const loc=(v,o)=>raiz.worldToLocal(v.applyMatrix4(o.matrixWorld));
  // cachetes
  const c=1+P.cachete*(.9+Math.sin(t*40)*.05);S.mej.forEach((m,i)=>{m.scale.set(c,1+(c-1)*.6,1+(c-1)*.5);m.position.set((i?1:-1)*(.07+.036*P.cachete),.076-.004*P.cachete,.066+.012*P.cachete)});

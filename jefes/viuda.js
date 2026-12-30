@@ -18,7 +18,7 @@ const mueve=(L,f)=>L.map(t=>({p:t.p.map(f),u:t.u}));
 const alo=(E,p)=>{const a=E.my||0,c=Math.cos(a),s=Math.sin(a),z=p[2]-.03;return[p[0]*c+z*s,p[1]-(E.mp||0)*z,.03+z*c-p[0]*s]},gir=(E,q)=>[q[0],q[1]+(E.my||0),q[2]];
 let K; // piezas vivas del cuerpo
 
-JEFES.viuda={sinPiernas:true,medidas:{cintura:1.12,torso:.44,hombro:.158,cuello:.1,brazo:.31,ante:.3,cadera:.08},ruta:{x:1.24,z:1.88},paso:.52,pausa:5,cadaOcio:13,voz:{f:205,ty:'sine',v:.035},tiro:{inclina:.9},
+JEFES.viuda={sinPiernas:true,medidas:{cintura:1.12,torso:.44,hombro:.158,cuello:.1,brazo:.31,ante:.3,cadera:.08},ruta:{x:1.24,z:1.88},paso:.52,pausa:5,cadaOcio:13,voz:{f:205,ty:'sine',v:.035},tiro:{inclina:.95,puente:.95,codoAgarre:[1,.65,-.25]},
 cuerpo(h,R){const T=h.THREE,az=h.azar,N=256;
  // =============== PINTURA ===============
  const pinta=(w,a,f)=>h.px(w,a,g=>{const I=g.createImageData(w,a),d=I.data;for(let y=0;y<a;y++)for(let x=0;x<w;x++){const c=f(x,y),i=(y*w+x)*4;d[i]=cl(c[0],0,255);d[i+1]=cl(c[1],0,255);d[i+2]=cl(c[2],0,255);d[i+3]=c[3]==null?255:c[3]*255}g.putImageData(I,0,0)});
@@ -51,13 +51,15 @@ cuerpo(h,R){const T=h.THREE,az=h.azar,N=256;
  const ZT=zona(96,0,80,96),ZM=zona(180,0,64,96),ZH=zona(96,100,32,64),ZP=zona(132,100,64,64),ZCA=zona(200,100,32,32),uCara=p=>[(cl((p[0]-FX0)/FXW*FW,.5,FW-.5))/N,1-cl((FY1-p[1])/FYH*FH,.5,FH-.5)/N],NE=liso('negro');
 
  // =============== MATERIALES: borde morado y deformación ===============
- const un=K={uT:{value:0},uLa:{value:new T.Vector2()},uLv:{value:new T.Vector2()},uTw:{value:0},uFl:{value:-1.1},uIn:{value:0},uHm:{value:new T.Matrix4()},uGr:{value:0},uV:{value:0}};
+ const un=K={uT:{value:0},uLa:{value:new T.Vector2()},uLv:{value:new T.Vector2()},uTw:{value:0},uFl:{value:-1.1},uIn:{value:0},uHm:{value:new T.Matrix4()},uGr:{value:0},uDo:{value:0},uV:{value:0}};
  const FALDA=`float h_=clamp(-position.y/1.1,0.,1.),a_=atan(position.x,position.z),c_=cos(uTw*h_*h_),s_=sin(uTw*h_*h_);vec3 transformed=position;transformed.xz=mat2(c_,-s_,s_,c_)*transformed.xz;
  float o_=sin(a_*5.+uT*1.25+h_*3.)*.5+sin(a_*3.-uT*.85+h_*5.);transformed.xz*=1.+h_*h_*(o_*(.018+uV*.045)+uIn*.22*(1.+.4*sin(a_*4.+uT*5.)));transformed.xz+=uLa*h_*h_;transformed.y+=uIn*.05*h_*h_*(1.+sin(a_*6.+uT*4.));
  if(transformed.y<uFl){float q_f=uFl-transformed.y;transformed.xz*=1.+q_f*.42;transformed.y=uFl+min(.12,q_f*.3)*(.5+.5*sin(a_*12.+position.y*26.));}`;
  const VELO=`vec3 transformed=mix(position,(uHm*vec4(position,1.)).xyz,aW.x);float f_=aW.y,a_=atan(position.x,position.z);vec2 d_=normalize(position.xz+vec2(1e-4));
- transformed.xz+=uLv*f_*f_+d_*(sin(uT*1.6+position.y*8.+a_*3.)*.011*f_*(1.+uV*2.)+uIn*f_*(.2+.07*sin(uT*6.+a_*5.+position.y*9.)));transformed.y+=uIn*f_*f_*(.24+.06*sin(uT*5.+a_*3.));if(position.z>0.)transformed.z+=uGr*f_*.34;`;
- const PU='uniform float uT,uTw,uFl,uIn,uGr,uV;uniform vec2 uLa,uLv;uniform mat4 uHm;\n';
+ transformed.xz+=uLv*f_*f_+d_*(sin(uT*1.6+position.y*8.+a_*3.)*.011*f_*(1.+uV*2.)+uIn*f_*(.2+.07*sin(uT*6.+a_*5.+position.y*9.)));transformed.y+=uIn*f_*f_*(.24+.06*sin(uT*5.+a_*3.));if(position.z>0.)transformed.z+=uGr*f_*.34;
+ {float g_=-uDo*smoothstep(.24,-.02,position.y)*smoothstep(.06,-.05,position.z),k_=cos(g_),n_=sin(g_);transformed.yz=vec2(transformed.y*k_-transformed.z*n_,transformed.y*n_+transformed.z*k_);}// doblada, la cola del velo cae sobre la falda en vez de quedar tiesa en el aire
+`;
+ const PU='uniform float uT,uTw,uFl,uIn,uGr,uDo,uV;uniform vec2 uLa,uLv;uniform mat4 uHm;\n';
  const viste=(m,de,rim,tram)=>{m.onBeforeCompile=s=>{if(de){Object.assign(s.uniforms,un);s.vertexShader=PU+(de==VELO?'attribute vec2 aW;\n':'')+s.vertexShader.replace('#include <begin_vertex>',de)}
    if(tram)s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>','{vec2 t_=mod(floor(gl_FragCoord.xy),4.);float t1=mod(t_.x+t_.y*2.,4.)*4.+mod(floor(t_.x*.5)+t_.y*3.,4.);if(diffuseColor.a<(t1+.5)/16.)discard;diffuseColor.a=1.;}');
    if(rim)s.fragmentShader=s.fragmentShader.replace('#include <output_fragment>',`outgoingLight+=vec3(${rim})*pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.2);\n#include <output_fragment>`)};return m};
@@ -174,8 +176,8 @@ cuerpo(h,R){const T=h.THREE,az=h.azar,N=256;
  Object.assign(K,{R,la:[0,0],lv:[0,0],va:[0,0],vv:[0,0],tw:0,tv:0,inf:0,infM:0,ox:null,velo:0,risa:0,ojo:0,sueno:0,prox:0,un})},
 
 // =============== POSTURA DE SIEMPRE: se desliza, no camina ===============
-capa(P,t,dt,E){if(!E.vi)E.vi={q:0,prox:6,inc:0};const q=E.vi,an=Math.min(1,E.v/.5);K.velo=K.risa=K.sueno=0;K.infM=0;K.rv=K.pv=0;K.luz=0;
- q.prox-=dt;if(q.prox<0){q.prox=9+Math.random()*7;q.q=3.4;q.lado=Math.random()<.5?-1:1}const fijo=q.q>0;if(fijo)q.q-=dt;
+capa(P,t,dt,E){if(E.gesto&&E.apunta&&(E.meta==null||E.falta<.35))E.gesto=null;/* al llegar a tirar se corta el gesto; lo que quedaba se va de a poco */if(!E.vi)E.vi={q:0,prox:6,inc:0};const q=E.vi,an=Math.min(1,E.v/.5);K.velo=K.risa=K.sueno=0;K.infM=0;K.rv=K.pv=0;K.luz=0;
+ if(E.apunta||E.tiro>0){q.q=0;q.prox=Math.max(q.prox,2.5)}/* tirando no se distrae */q.prox-=dt;if(q.prox<0){q.prox=9+Math.random()*7;q.q=3.4;q.lado=Math.random()<.5?-1:1}const fijo=q.q>0;if(fijo)q.q-=dt;
  const viva=fijo&&q.q>1.3?0:1;q.a=mz(q.a==null?1:q.a,viva,1-Math.exp(-dt*5));q.r=(q.r||0)+dt*q.a;const r=q.r;
  P.cad=[Math.sin(r*.6)*.012,.012+Math.sin(r*.95)*.012,0];P.cadR=[0,Math.sin(r*.45)*.05,Math.sin(r*.6)*.012];P.torso=[.0+an*.07+Math.sin(r*.95)*.012,Math.sin(r*.45+.6)*.05,-Math.sin(r*.6)*.03];P.cuello=[.04-an*.03,0,0];P.cabeza=[.04,0,Math.sin(r*.38)*.1];
  // quietud y de golpe te mira con la cabeza ladeada
@@ -186,7 +188,7 @@ capa(P,t,dt,E){if(!E.vi)E.vi={q:0,prox:6,inc:0};const q=E.vi,an=Math.min(1,E.v/.
  // derrota: se marchita y queda en el suelo
  if(E.mar!=null){E.mar=Math.min(1,E.mar+dt/2.6);const w=su(E.mar);P.cad[1]-=.36*w;P.cad[2]-=.14*w;P.torso[0]=mz(P.torso[0],.26,w);P.torso[2]+=.1*w;P.cuello[0]+=.12*w;P.cabeza[0]+=.16*w;P.cabeza[2]+=.38*w;P.mira=[E.x+Math.sin(E.yaw)*2,.2,E.z+Math.cos(E.yaw)*2];P.mano[0].p=m3(P.mano[0].p,[-.1,1.0,.2],w);P.mano[0].r=m3(P.mano[0].r,[-.1,1.3,1.2],w);P.mano[1].p=m3(P.mano[1].p,[.33,.86,.28],w);K.luz=-.9*w}
  // al tirar también dobla la cadera (alcanza el taco) y levanta la cara
- if(E.tiro>0){const w=su(E.tiro);P.cadR[0]+=.13*w;P.cuello[0]-=.12*w;P.cabeza[0]-=.1*w}
+ if(E.tiro>0){const w=su(E.tiro);P.cadR[0]+=.13*w;P.cuello[0]-=.12*w;P.cabeza[0]-=.1*w;P.cabeza[2]=mz(P.cabeza[2],.09,w)}
  const g=E.gesto;q.dt=dt;if(!g||(g.t+dt)/g.dur>=1)pule(P,E,null);
 },
 gestos:{
@@ -247,10 +249,10 @@ al(t,dt,E,P,R){const d=Math.min(dt,.05),s=Math.sin(E.yaw),c=Math.cos(E.yaw);if(E
  const lx=vx*c-vz*s,lz=vx*s+vz*c,q=E.quieto?0:1;
  for(let n=0;n<2;n++){const h=d/2;for(let i=0;i<2;i++){const v=i?lz:lx;K.va[i]+=((cl(-v*.24,-.3,.24)*q-K.la[i])*30-K.va[i]*5.2)*h;K.la[i]+=K.va[i]*h;K.vv[i]+=((cl(-v*.36+(i?0:-w*.05),-.42,.3)*q-K.lv[i])*17-K.vv[i]*3.6)*h;K.lv[i]+=K.vv[i]*h}K.tv+=((cl(-w*.2,-.6,.6)*q-K.tw)*26-K.tv*4.4)*h;K.tw+=K.tv*h}
  K.inf+=(K.infM*q-K.inf)*(1-Math.exp(-d*4));
- const u=K.un;u.uT.value=t*(E.quieto?.2:1);u.uLa.value.set(K.la[0],K.la[1]);u.uLv.value.set(K.lv[0],Math.min(K.lv[1],.05));u.uTw.value=K.tw;u.uV.value=Math.min(1,E.v);u.uIn.value=K.inf;u.uFl.value=-(R.M.cintura+P.cad[1])+.008;u.uGr.value=Math.sin(cl(P.torso[0],0,1.4));
+ const u=K.un;u.uT.value=t*(E.quieto?.2:1);u.uLa.value.set(K.la[0],K.la[1]);u.uLv.value.set(K.lv[0],Math.min(K.lv[1],.05));u.uTw.value=K.tw;u.uV.value=Math.min(1,E.v);u.uIn.value=K.inf;u.uFl.value=-(R.M.cintura+P.cad[1])+.008;u.uGr.value=Math.sin(cl(P.torso[0],0,1.4));u.uDo.value=cl(P.torso[0],0,1.3);
  R.cuello.updateMatrix();R.cabeza.updateMatrix();const m=u.uHm.value.multiplyMatrices(R.cuello.matrix,R.cabeza.matrix),y0=K.y0,e=m.elements;e[12]-=e[4]*y0;e[13]-=e[5]*y0;e[14]-=e[6]*y0;
  // los huesos del brazo giran con tope: al tomar y soltar el taco no dan tirones
- {const J=K.js||(K.js=R.brazos.flatMap(b=>[b.hombro,b.codo,b.muneca]));if(!K.qs)K.qs=J.map(o=>o.quaternion.clone());else J.forEach((o,i)=>{o.quaternion.copy(K.qs[i].rotateTowards(o.quaternion,9*d))})}
+ {const J=K.js||(K.js=R.brazos.flatMap(b=>[b.hombro,b.codo,b.muneca]));if(!K.qs)K.qs=J.map(o=>o.quaternion.clone());else J.forEach((o,i)=>{o.quaternion.copy(K.qs[i].rotateTowards(o.quaternion,(E.tiro>=.99?40:9)*d))})}
  // tul, sonrisa, párpados y brillo
  K.ve=mz(K.ve||0,K.velo,1-Math.exp(-d*12));K.tul.rotation.x=-1.15*K.ve+Math.sin(t*1.3)*.02+cl(K.lv[1],-.2,.1)*.4;K.ri=mz(K.ri||0,K.risa,1-Math.exp(-d*9));K.com.forEach((g,i)=>{g.position.copy(K.cx[i]);g.position.x+=(i?1:-1)*.013*K.ri;g.position.y+=.017*K.ri-.006*P.boca;g.position.z-=.007*K.ri});
  const pa=(t%4.7)<.13?1:0;K.oj=mz(K.oj||0,Math.max(pa,K.ojo||0),1-Math.exp(-d*22));K.ojo=0;const ab=E.mar!=null?1-.7*su(E.mar):1;K.ojos.forEach((g,i)=>{g.scale.y=Math.max(.06,(1-K.oj)*ab*(1+.1*cl(K.luz||0,0,1.5)));g.rotation.set(-.02,cl(Math.sin(t*.7+Math.floor(t*.6)*2.1)*.22,-.2,.2),0);g.children[1].scale.setScalar(1+.32*cl(K.lz||0,-1,1.6))});K.lz=mz(K.lz||0,K.luz||0,1-Math.exp(-d*10));

@@ -274,7 +274,17 @@ const teMira=(P,E,a=2.0)=>{P.mira=[E.cam[0]*4,a,E.cam[1]*4]};
 const usa=(E,n,w)=>{E.pr[n]=Math.max(E.pr[n]||0,w)};
 const ALA=[-.9,1.57,1.2],SOLAPA=[-.62,1.45,1.35],INDICE=[1,1,1,.02,.75];
 const pluma=(E,w,dir,d)=>{E.pl={w,dir,d}};
-const brazoAbierto=[-1,-.2,-.35];
+// si le toca tirar a mitad de un gesto, la base salta el reloj del gesto: aquí se congela donde iba y se deshace suave
+const copia=P=>({q:['torso','cuello','cabeza','cad','cadR','gorro'].map(n=>[n,P[n].slice()]),m:P.mano.map(m=>({p:[...m.p],r:[...m.r],codo:[...m.codo],c:m.cierre})),tp:P.taco.p.slice(),boca:P.boca,mira:P.mira});
+const corta=(n,f,fin,ap)=>(P,k,w,E)=>{const q=E.gesto;if(q.tc==null&&E.apunta&&k-(q.k0||0)>.06){q.tc=E.t;fin&&fin(n,E,q)}if(q.tc==null){q.k0=k;return f(P,k,w,E)}
+ const k0=q.k0||0,c=1-su((E.t-q.tc)/.3);if(c<=0||!k0)return;const o=copia(P),me=(a,b)=>a.map((x,i)=>x+(b[i]-x)*c),l5=x=>Array.isArray(x)?x:[x,x,x,x,x];f(P,k0,su(Math.min(k0/.18,(1-k0)/.25)),E);
+ for(const[n,v]of o.q)P[n]=me(v,P[n]);P.mano.forEach((m,i)=>{const a=o.m[i];m.p=me(a.p,m.p);m.r=me(a.r,m.r);m.codo=me(a.codo,m.codo);m.cierre=me(l5(a.c),l5(m.cierre))});P.taco.p=me(o.tp,P.taco.p);P.boca=o.boca+(P.boca-o.boca)*c;P.mira=o.mira;ap(P,E,c)};
+// la mano del taco: nunca encima de la mesa mientras camina, y se abre a un lado al bajar o subir el taco para librar cadera y cara
+const libra=(P,E,dt,ab)=>{const m=P.mano[1],c=Math.cos(E.yaw),s=Math.sin(E.yaw),X=E.x+(E.ax_||0),Z=E.z+(E.az_||0),x=X+m.p[0]*c+m.p[2]*s,z=Z-m.p[0]*s+m.p[2]*c,a=.88-Math.abs(x),b=1.53-Math.abs(z),o=E.lb||(E.lb=[0,0]),q=1-Math.exp(-dt*8),f=1-su(E.tiro||0),en=a>0&&b>0,dx=en&&a<b?Math.sign(x)*a:0,dz=en&&a>=b?Math.sign(z)*b:0;o[0]+=(dx*c-dz*s-o[0])*q;o[1]+=(dx*s+dz*c-o[1])*q;m.p=[m.p[0]+o[0]*f+ab*su((E.tiro||0)*3),m.p[1],m.p[2]+o[1]*f]};
+// al tirar se corre a un lado para que el taco pase junto a la cadera y no por dentro del cuerpo. L = distancia a la línea del tiro
+const hazte=(E,dt,L)=>{const a=E.apunta;if(!a||E.meta!=null||a.t>.6)return;const x=E.x+(E.ax_||0)-a.x,z=E.z+(E.az_||0)-a.z,e=(x*a.dz-z*a.dx+L)*Math.min(1,dt*9);if(e>0){E.ax_=(E.ax_||0)-a.dz*e;E.az_=(E.az_||0)+a.dx*e}};
+// deja el papel del embargo en la banda, frente a él
+const deja=E=>{const R=JF.R;v1.set(-.1,.94,.46);R.raiz.localToWorld(v1);E.papel={x:v1.x,z:v1.z,y:v1.y,t:E.t,a:E.yaw+.1}};
 
 JEFES.cobrador={
 medidas:{cintura:1.02,torso:.47,hombro:.2,cuello:.09,brazo:.32,ante:.3,cadera:.088,muslo:.47,canilla:.45,pie:.08},
@@ -287,7 +297,7 @@ capa(P,t,dt,E){E.pr=E.pr||{};for(const n in E.pr)E.pr[n]=0;E.sm=0;E.fo=0;E.pl=nu
  lleva(P,0,q,[-.185+Math.sin(t*1.7)*.002,1.27+Math.sin(t*1.7)*.004,.155],SOLAPA,[.75,.7,.6,.5,.15],[-1,-.55,-.1]);
  lleva(P,0,an*.6,[-.33,1.0,.1-E.osc*.2],[1.1-E.osc*.3,0,.2],.35);
  P.mano[1].p=[.37,1.08+Math.abs(E.osc)*.03*an,.17+E.osc*.08*an];P.mano[1].codo=[.8,-.5,-.5];
- P.gorro[2]=.05;P.gorro[0]=-.02;},
+ P.gorro[2]=.05;P.gorro[0]=-.02;hazte(E,dt,.25);libra(P,E,dt,.3);},
 gestos:{
  // se quita la chistera con una reverencia burlona
  saluda(P,k,w,E){w=su(Math.min(k/.15,(1-k)/.14));const a=su((k-.2)/.16)*(1-su((k-.7)/.15));lleva(P,0,w,mix(cab(-.21,.27,.05),[-.44,1.14,.34],a),mix(ALA.slice(),[-.1,.9,1.2],a),[.55,.5,.45,.4,.5],[-1,.1,0]);E.sm=su(a*8);E.smR=[.55*a,0,-.75*a];P.torso[0]+=.42*a*w;P.cabeza[0]+=.12*a*w;P.cad[2]-=.06*a;if(a<.4)teMira(P,E)},
@@ -310,7 +320,7 @@ gestos:{
  // su jugada: golpea el sello en la banda y deja el papel
  embargo(P,k,w,E){const al=su(k/.25)*(1-su((k-.33)/.07)),ba=su((k-.33)/.07),sac=ba*Math.exp(-Math.max(0,k-.4)*26)*Math.sin((k-.4)*150);teMira(P,E,1.6);const W=su(k/.12)*(1-su((k-.78)/.2));
   lleva(P,0,W,mix([-.24,1.12,.3],[-.27,1.78,.24],al).map((x,i)=>mz(x,[-.14,1.055,.44][i],ba)),mix([0,0,-1.57],[-.7,0,-1.35],al),.9,[-1,-.1,-.1]);usa(E,'sello',W>.4&&k<.86?1:0);P.torso[0]+=(-.12*al+.42*ba)*W;P.torso[1]+=.14*ba*W;P.cad[1]+=sac*.012-.03*ba*W;P.cabeza[0]+=(-.1*al-.2*ba)*W;P.gorro[3]+=Math.max(0,sac)*.03;P.boca=Math.max(P.boca,.5*al);E.ojo=1+.35*ba;
-  if(k>.4&&!E.gesto.pum){E.gesto.pum=1;const R=JF.R;v1.set(-.1,.94,.46);R.raiz.localToWorld(v1);E.papel={x:v1.x,z:v1.z,y:v1.y,t:E.t,a:E.yaw+.1}}},
+  if(k>.4&&!E.gesto.pum){E.gesto.pum=1;deja(E)}},
  // risa de calavera: sin voz, solo castañeteo
  risa(P,k,w,E){const s=Math.abs(Math.sin(E.t*13)),j=Math.sin(E.t*26);teMira(P,E);P.boca=Math.max(P.boca,(.25+.75*s)*w);P.torso[0]-=.14*w-s*.05*w;P.cabeza[0]-=(.26-s*.1)*w;P.cabeza[2]+=j*.022*w;P.cad[1]+=s*.008*w;P.gorro[3]+=s*.014*w;P.gorro[2]+=j*.04*w;lleva(P,0,w,[-.13,1.17+s*.012,.21],[-.1,1.3,1.4],.25,[-1,-.3,0]);E.ojo=1-.35*w},
  // se lustra las falanges en la solapa y las admira
@@ -343,8 +353,15 @@ al(t,dt,E,P,R){const B=R.B,tw=su(E.tiro),d=Math.min(dt,.05);
  // la pluma: bastón que se clava en el piso y salta al siguiente apoyo
  const ve=R.taco.visible;R.taco.scale.setScalar(ve?1:1e-4);if(ve){const m=R.brazos[1];m.muneca.updateMatrixWorld(true);v1.setFromMatrixPosition(m.agarre.matrixWorld);R.raiz.worldToLocal(v1);const X0=E.rx==null?E.x:E.rx,Z0=E.rz==null?E.z:E.rz,ix=X0+.4*c+.26*s,iz=Z0-.4*s+.26*c;if(!E.ba)E.ba={x:ix,z:iz,k:1,ax:ix,az:iz};const b=E.ba,di=Math.hypot(b.x-ix,b.z-iz);
   if(b.k>=1&&di>(E.v>.15?.24:.07)){b.k=0;b.ax=b.x;b.az=b.z}if(b.k<1){b.k=Math.min(1,b.k+dt/.34);const k=su(b.k),l=.2*su(E.v/.4)/Math.max(.3,E.v);b.x=mz(b.ax,ix+vx*l,k);b.z=mz(b.az,iz+vz*l,k)}if(di>.9){b.x=ix;b.z=iz}
+  {const a=.87-Math.abs(b.x),l=1.52-Math.abs(b.z);if(a>0&&l>0){if(a<l)b.x+=Math.sign(b.x)*a;else b.z+=Math.sign(b.z)*l}} // no se clava dentro de la mesa
+
   v2.set(b.x,0,b.z);R.raiz.worldToLocal(v2);v2.y=.004+Math.sin(PI*Math.min(1,b.k))*.09+(E.alz||0);E.alz=0;v2.sub(v1);let L=v2.length();v2.divideScalar(L||1);let g=1.45-L;if(E.pl){v3.set(...E.pl.dir).normalize();v2.lerp(v3,E.pl.w).normalize();g=mz(g,E.pl.d,E.pl.w)}
-  R.taco.position.copy(v1).addScaledVector(v2,-g);R.taco.quaternion.setFromUnitVectors(ejeZ,v2)}
+  R.taco.position.copy(v1).addScaledVector(v2,-g);R.taco.quaternion.setFromUnitVectors(ejeZ,v2);
+  // al bajar o subir la pluma la punta se abre hacia afuera: si no, le cruza la cara
+  if(tw>0){q1.setFromAxisAngle(ejeZ,-.3*su(tw*3));R.taco.position.sub(v1).applyQuaternion(q1).add(v1);R.taco.quaternion.premultiply(q1)}}
+ // la cabeza se nivela con el piso mientras tira: girada en el cuello inclinado parecía rota
+ if(tw>0&&P.mira){const C=R.cabeza;v3.setFromMatrixPosition(C.matrixWorld);R.raiz.worldToLocal(v3);v2.set(...P.mira);R.raiz.worldToLocal(v2);v2.sub(v3);const k=E.hy==null?1:1-Math.exp(-dt*6);E.hy=mz(E.hy||0,cl(Math.atan2(v2.x,v2.z),-.95,.95),k);E.hp=mz(E.hp||0,cl(-Math.atan2(v2.y-.15,Math.hypot(v2.x,v2.z)),-.2,.42),k);
+  R.raiz.getWorldQuaternion(q1);R.cuello.getWorldQuaternion(q2).invert().multiply(q1).multiply(q3.setFromEuler(e1.set(E.hp,E.hy,-.07,'YXZ')));C.quaternion.slerp(q2,tw);C.updateMatrixWorld(true)}else E.hy=null;
  // cosas de la mano y del piso
  for(const n in B.cosas){let w=(E.pr[n]||0)*(1-tw);const g=B.cosas[n];if(n=='papel'){const p=E.papel,a=p?E.t-p.t:99;w=a<5?su(a*12)*(1-su((a-4.4)/.6)):0;if(w>0){v1.set(p.x,p.y,p.z);R.raiz.worldToLocal(v1);g.position.copy(v1);g.rotation.y=p.a-E.yaw}}if(n=='moneda'&&w>0&&E.mo){g.position.set(E.mo[0],E.mo[1],E.mo[2]);g.rotation.set(E.mo[3],.3,0)}g.scale.setScalar(Math.max(1e-4,w))}
  B.forros.forEach(g=>g.scale.set(Math.max(1e-4,E.fo),Math.max(1e-4,E.fo),Math.max(1e-4,E.fo)));
@@ -370,4 +387,5 @@ frases:{
  pierde:[$L('Deuda saldada. Qué palabra tan fea.'),$L('Te doy recibo. Nunca di uno.'),$L('Y yo todavía debo lo mismo.')],
  ocio:[$L('Tómate tu tiempo. Corre por hora.'),$L('El reloj también cobra.'),$L('Yo fui el primero en no pagar.'),$L('Tengo tu nombre subrayado.'),$L('¿Esa bola tiene garantía?'),$L('Me gusta tu abrigo. Lo tasaré.'),$L('El silencio genera intereses.'),$L('Cuarenta años y nadie da propina.')]}
 };
+{const G=JEFES.cobrador.gestos;for(const n in G)G[n]=corta(n,G[n],(n,E,q)=>{if(n=='embargo'&&!q.pum)deja(E)},(P,E,c)=>{E.sm*=c;E.fo*=c;E.ojo=1+(E.ojo-1)*c;for(const x in E.pr)E.pr[x]*=c;if(E.pl)E.pl.w*=c})}
 }
