@@ -1,43 +1,60 @@
 /* marcador, palanca, rueda y botones de la mesa. Piezas: iconos/obj/marcador.py */
 #hud{--vent:url(a/mk_vent.webp) 14 fill/7px/0 stretch;--tecla:url(a/mk_tecla.webp) 26 fill/13px/0 stretch;--teclar:url(a/mk_teclar.webp) 26 fill/13px/0 stretch}
 #cj{display:none}
-/* ---- gabinete ---- */
-#top:not(.duel){isolation:isolate;gap:4px}
-#top:not(.duel)>*{grid-column:1}
-#top:not(.duel)>#cj{display:block;grid-area:1/1/4/2;z-index:-1;border:0 solid;border-image:url(a/mk_caja.webp) 50 fill/25px/0 stretch;filter:drop-shadow(0 4px 5px #000a)}
-#top:not(.duel)>.row:first-child{grid-row:1;margin:10px 11px 0;gap:4px!important}
-#top:not(.duel)>#dbar{grid-row:2;margin:1px 13px}
-#top:not(.duel)>#mid{grid-row:3;margin:0 13px 11px;gap:6px}
-#top:not(.duel) .pl{border:0 solid!important;border-image:var(--vent)!important;height:51px;padding:6px 8px 7px;display:grid;grid-template-rows:12px 1fr;align-items:center;font:600 13px/12px 'Roboto Condensed',sans-serif;color:#cfc6a2;position:relative}
-#pD{flex:0 0 82px!important}#shots{flex:0 0 76px!important}#pD+.pl{flex:1 1 0}
-#top:not(.duel) #pD b{font:400 27px/22px var(--led);color:#ff6a4d;text-shadow:0 0 8px #ff3a1c99}
-#top:not(.duel) .pl::after{content:'';position:absolute;inset:6px 7px 55%;background:linear-gradient(#ffffff1f,#ffffff05);pointer-events:none}
-/* contador de ruedas */
-#cash{display:flex!important;justify-content:center;align-items:center;height:23px;font:800 var(--cz,21px)/23px 'Roboto Condensed',sans-serif!important;color:#f7ecca!important;gap:1px}
-#cash i{display:block;flex:none;width:.74em;height:23px;overflow:hidden;font-style:normal;text-align:center;background:linear-gradient(#0a0907,#38332a 46%,#2c2820 56%,#080706);box-shadow:0 0 0 1px #000,inset 0 1px 0 #0009;position:relative;border-radius:1px}
-#cash i::after{content:'';position:absolute;inset:0;background:linear-gradient(#000b,#0000 32% 66%,#000b)}
-#cash s{display:block;text-decoration:none;white-space:pre-line;transition:transform .55s cubic-bezier(.2,.85,.25,1.08)}
-#cash i.z s{color:#7d7560}#cash em{flex:none;font-style:normal;color:#e8c14a;width:.24em;text-align:center}
-#hud .pl.lost #cash s{color:#ff8a70}
-/* tiros: cuántas blancas quedan */
-#shots b{font:400 24px/17px var(--led)!important;color:#fff3cf!important}#shots b small{font:600 13px/1 'Roboto Condensed',sans-serif;color:#a89f80;margin-left:1px}
-#top:not(.duel) #shots:has(u i){grid-template-rows:12px 18px 5px;align-content:space-between}
-#shots u{display:flex;justify-content:center;gap:2px;text-decoration:none;height:5px}#shots u i{flex:0 1 5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e9d9ab 55%,#8b7748)}#shots u i.x{background:#4a4436;box-shadow:inset 0 1px 1.5px #000}
-#shots.al u i:not(.x){background:radial-gradient(circle at 35% 30%,#ffd8c4,#f0512e 60%,#7a1a0a);animation:mk-late .8s infinite alternate}
-@keyframes mk-late{to{opacity:.45}}
-/* tubo de avance */
-#hud #dbar{height:11px;border:0;border-radius:6px;background:linear-gradient(#050604,#1b1f18);box-shadow:0 0 0 1.5px #8d6b32,0 0 0 2.5px #1a1209,inset 0 2px 2px #000;overflow:hidden}
-#hud #dbar i{border-radius:6px 2px 2px 6px;background:linear-gradient(#ffeaa0,#e2a52c 38%,#8c5410);transition:width .55s cubic-bezier(.2,.8,.3,1)}#hud #dbar #dA{opacity:0}
-#hud #dbar i+i{box-shadow:0 0 9px #ffb83a99}#hud #dbar.ya i+i{background:linear-gradient(#d8ffb0,#74c04a 38%,#2c6a1e);box-shadow:0 0 10px #8cf06a99}
-#dbar::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(#ffffff40,#0000 40%),linear-gradient(90deg,#0000 calc(25% - 1px),#000a 25%,#0000 calc(25% + 1px) calc(50% - 1px),#000a 50%,#0000 calc(50% + 1px) calc(75% - 1px),#000a 75%,#0000 calc(75% + 1px))}
-/* boleto y letrero */
-#top:not(.duel) #dT{height:46px;width:90px;gap:1px;font-size:13px;line-height:13px;background:radial-gradient(circle at 0 50%,#0000 5px,#0000 5px),linear-gradient(94deg,#e6d8ac,#c8b482);-webkit-mask:radial-gradient(circle at 0 50%,#0000 5.5px,#000 6px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 5.5px,#000 6px) right/51% 100% no-repeat;mask:radial-gradient(circle at 0 50%,#0000 5.5px,#000 6px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 5.5px,#000 6px) right/51% 100% no-repeat;box-shadow:inset 0 0 0 1px #8a6a3a80;filter:none}
-#dT b{font-size:17px;line-height:16px;text-transform:uppercase;letter-spacing:.02em;color:#7a1c0e}
-#dT u{display:flex;justify-content:center;gap:4px;text-decoration:none;margin-top:1px}#dT u i{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #6a4a24}#dT u i.y{background:#6a4a24}#dT u i.h{background:#b3301a;box-shadow:0 0 0 1px #6e1a0c}#dT u i.j{border-radius:1px;transform:rotate(45deg) scale(.86)}
-#top:not(.duel) #score{height:46px;min-height:46px;border:0 solid;border-image:var(--vent);padding:5px 9px 4px;grid-template-rows:15px 1fr}
-#top:not(.duel) #sI b{font:400 27px/21px var(--led);color:#ffd257;text-shadow:0 0 9px #ffae2a80}#top:not(.duel) #sI small,#top:not(.duel) #sL{font-size:14px;line-height:15px}
-#top:not(.duel) #score>b{font-size:29px;line-height:21px}#top:not(.duel) #score>.big{font-size:18px;line-height:21px}
-.duel #vs{border:0 solid;border-image:url(a/mk_caja.webp) 50 fill/25px/0 stretch;padding:12px 13px}
+/* ---- marcador limpio: una tira sobre la escena, con un velo detrás para que se lea ---- */
+#cj,#top #tray,#dbar::after{display:none!important}
+#hud::before{content:'';position:fixed;inset:0 0 auto;height:118px;background:linear-gradient(#050705e6,#050705a8 48%,#0000);pointer-events:none}
+#top{position:relative;gap:0!important}
+#top [data-a=pause]{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;width:46px;height:46px;min-height:46px;padding:0;margin:0 -3px;opacity:.85}#top .bars{filter:drop-shadow(0 1px 2px #000)}
+/* mesa común: tiros · lo que llevas sobre la meta · pausa */
+#top:not(.duel){grid-template-columns:58px auto minmax(0,1fr) 46px;column-gap:6px!important}
+#top:not(.duel)>.row:first-child,#top:not(.duel)>#mid:not([hidden]){display:contents}
+#top:not(.duel) .pl{border:0!important;border-image:none!important;background:none!important;box-shadow:none;height:auto;min-height:0;padding:0;flex:none!important;font-size:0;color:#0000;text-shadow:none;display:block;position:static}
+#top:not(.duel) .pl:has(#cash){grid-area:1/2;justify-self:start;align-self:end}
+#top:not(.duel) #pD{grid-area:1/3;align-self:end;text-align:left;width:auto}
+#top:not(.duel) #pD b{display:block;font:400 21px/26px var(--led);color:#d9cfa8;text-shadow:0 1px 3px #000}#top:not(.duel) #pD b::before{content:'/ ';color:#8d8569}
+#cash{display:flex!important;justify-content:flex-end;height:32px;font:400 36px/32px var(--led)!important;color:#fff3cf!important;text-shadow:0 0 10px #ffb83a66,0 2px 3px #000}
+#cash i{flex:none;width:.42em;height:32px;overflow:hidden;font-style:normal;text-align:center}#cash s{display:block;text-decoration:none;white-space:pre-line;transition:transform .55s cubic-bezier(.2,.85,.25,1.08)}
+#cash i.z,#cash i.z+em{display:none}#cash em{flex:none;font-style:normal;width:.26em;text-align:center}
+#hud .pl.lost #cash{color:#ff8a70!important}
+#hud #dbar{grid-area:2/2/3/4;height:7px;margin:3px 0 0;border:0;border-radius:4px;background:#000a;box-shadow:0 0 0 1px #ffffff2b;overflow:hidden;position:relative}
+#hud #dbar i{border-radius:4px;background:linear-gradient(#ffe48a,#e59f22);transition:width .55s cubic-bezier(.2,.8,.3,1)}#hud #dbar #dA{opacity:0}#hud #dbar i+i{box-shadow:0 0 8px #ffb83a}#hud #dbar.ya i+i{background:linear-gradient(#d8ffb0,#5fb83a);box-shadow:0 0 9px #8cf06a}
+/* tiros: la blanca con el número adentro y una muesca por tiro */
+#top:not(.duel) #shots{grid-area:1/1/4/2;align-self:center;justify-self:start;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;position:relative;background:radial-gradient(circle at 36% 28%,#fffdf2,#e9dcb4 52%,#a08d5e 88%,#6b5c38)!important;box-shadow:0 2px 6px #000c,inset 0 -3px 6px #0004!important;margin:2px 0 0 3px}
+#top:not(.duel) #shots b{font:800 25px/46px 'Roboto Condensed',sans-serif!important;color:#22180c!important;text-shadow:none}#shots b small{display:none}#shots u{display:none}
+#top:not(.duel) #shots.al{animation:mk-tiro .8s infinite alternate}#top:not(.duel) #shots.al b{color:#a01d10!important}
+@keyframes mk-tiro{from{box-shadow:0 0 0 2px #ff5a32,0 2px 6px #000c}to{box-shadow:0 0 0 4px #ff5a3266,0 0 16px #ff5a32}}
+#top:not(.duel) [data-a=pause]{grid-area:1/4/4/5;align-self:center}
+/* en qué mesa vas: puntos, y una línea chica */
+#top:not(.duel) #dT{grid-area:3/2/4/4;display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:8px;width:auto;height:18px;margin-top:2px;padding:0;background:none;filter:none;-webkit-mask:none;mask:none;box-shadow:none;clip-path:none;font:600 14px/18px 'Roboto Condensed',sans-serif;color:#d6cda8;text-shadow:0 1px 2px #000;transform:none;white-space:nowrap}
+#dT b{order:2;font:inherit;color:#fff3cf;text-transform:none}#dT u{order:3;display:flex;gap:4px;text-decoration:none;margin:0}#dT u i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #d6cda899}#dT u i.y{background:#d6cda8}#dT u i.h{background:#ff6a3a;box-shadow:0 0 6px #ff6a3a}#dT u i.j{border-radius:1px;transform:rotate(45deg) scale(.86)}
+/* la cuenta del tiro sale solo mientras se cuenta */
+#top:not(.duel) #score{position:absolute;left:50%;top:calc(100% + 6px);z-index:5;width:min(300px,calc(100% - 24px));margin:0;height:auto;min-height:0;transform:translateX(-50%);border:0;border-image:none;border-radius:8px;background:#0b0a08e8;box-shadow:0 0 0 1px #c9a24a88,0 5px 14px #000a;padding:6px 12px 7px;animation:mk-sale .16s ease-out}
+#top:not(.duel) #score.quieto{display:none}
+/* aviso fijo (meta lograda, reto, aprendizaje): toma el renglón de la mesa, no uno nuevo */
+#top:not(.duel):has(#score.quieto.ver) #dT{display:none}#top:not(.duel) #score.quieto.ver{display:block;position:static;grid-area:3/2/4/4;transform:none;width:auto;height:18px;margin-top:2px;background:none;box-shadow:none;padding:0;text-align:left;animation:none;overflow:visible}
+#top:not(.duel) #score.ver #sI{display:flex;flex-direction:column;align-items:flex-start;text-align:left;height:auto}
+#top:not(.duel) #score.ver #sI b{font:700 15px/18px 'Roboto Condensed',sans-serif;color:#ffd98a;text-shadow:0 1px 3px #000}#top:not(.duel) #score.ver #sI small{font:600 14px/18px 'Roboto Condensed',sans-serif;color:#ffb8a0;text-shadow:0 1px 2px #000;background:#0b0a08d9;border-radius:5px;padding:0 6px;margin-left:-6px}
+#top:not(.duel)>#tuto{grid-area:5/1/6/-1}#top:not(.duel)>#pas{grid-column:1/-1}
+#top:not(.duel) #sL{font-size:15px;line-height:17px}#top:not(.duel) #score>b{font-size:32px;line-height:26px}#top:not(.duel) #score>.big{font-size:20px;line-height:26px}
+@keyframes mk-sale{from{opacity:0;transform:translate(-50%,-6px)}}
+/* duelo: tú · pausa · él. Brilla el que tira */
+.duel #vs{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)!important;gap:0 2px!important;border:0!important;border-image:none!important;outline:0!important;background:none!important;box-shadow:none!important;padding:2px 2px 0!important;position:relative}
+.duel .pj,.duel .pj.el{display:grid;grid-template:'a m' 24px 'a b' 20px/48px minmax(0,1fr);gap:1px 6px;align-items:center;text-align:left;opacity:.5;filter:saturate(.6);transition:opacity .25s,filter .25s;padding:0;background:none;border:0;min-height:48px}.duel .pj.el{grid-template:'m a' 24px 'b a' 20px/minmax(0,1fr) 48px;text-align:right}
+.duel .pj.act{opacity:1;filter:none}
+.duel .pj em{grid-area:m;align-self:end;font:400 25px/22px var(--led);color:#ffe08a;text-shadow:0 1px 3px #000;white-space:nowrap}.duel .pj.el em{color:#ff9a80}.duel .sg{margin-left:6px;vertical-align:3px}
+.duel .pj .bl{grid-area:b;height:20px;margin:0;gap:1px;filter:drop-shadow(0 1px 2px #000)}.duel .pj.el .bl{justify-content:flex-end}.duel .bl img{width:20px;height:20px;flex:0 1 20px;margin:0 -.5px}.duel .bl u{flex:0 0 4px;width:4px;height:4px;margin:0 1px;background:#fff6;box-shadow:none}
+.duel .pj .av{width:48px;height:48px;padding:3px}.duel .pj .av img{width:42px;height:42px}
+.duel .el.act .av{animation:mk-turno 1s infinite alternate}@keyframes mk-turno{from{box-shadow:0 0 6px #e2503f}to{box-shadow:0 0 18px 2px #ff6a4d}}
+/* medalla de su jugada: el aro se llena y el número baja */
+.md{position:absolute;left:-7px;bottom:-5px;min-width:21px;height:21px;padding:0 3px;border-radius:11px;display:grid;place-items:center;font:800 14px/1 'Roboto Condensed',sans-serif;font-style:normal;color:#fff;background:linear-gradient(#14110d,#14110d) padding-box,conic-gradient(var(--sala,#ffb45a) var(--k),#5a5446 0) border-box;border:3px solid #0000;box-shadow:0 1px 3px #000}.md.ya{color:#22180c;background:var(--sala,#ffb45a);border-color:#fff;animation:mk-late .5s infinite alternate}@keyframes mk-late{to{transform:scale(1.18)}}
+.duel .jg{position:absolute;right:0;top:calc(100% + 7px);z-index:3;display:block;width:max-content;max-width:62%;min-height:0;margin:0;padding:4px 10px 5px;border:0;border-radius:6px;background:var(--sala,#ffb45a);color:#17100a;font:700 15px/1.1 'Roboto Condensed',sans-serif;box-shadow:0 2px 6px #000a;text-align:right}
+/* los avisos flotan: no empujan la mesa, y el del turno se va solo */
+.duel #say{height:0!important;min-height:0!important;position:relative;z-index:4}.duel #say .m{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:max-content;max-width:min(100%,360px)}
+#top:not(.duel) #say{grid-column:1/-1}#top:not(.duel) #say .m{top:8px}
+.duel:has(.jg) #say .m,.duel:has(.jg) #dmo{margin-top:30px}
+#say:not(.on) .m{background:#0b0b09cc;border:0;border-radius:8px;box-shadow:none;border-bottom:0!important}
+#say:not(.on) .m.ido{animation:mk-ido .4s 3s forwards}@keyframes mk-ido{to{opacity:0;visibility:hidden}}
 /* ---- palanca: resorte y perilla ---- */
 #hud #pw{--p:0;width:48px;border:0 solid;border-image:url(a/mk_riel.webp) 128 0 50 0 fill/64px 0 25px 0/0 stretch;border-radius:0;background:none;filter:drop-shadow(0 3px 4px #0009)}
 #hud #pw::before,#hud #pw::after{content:'';position:absolute;left:auto;right:3px;top:44px;bottom:27px;width:6px;margin:0;border-radius:0;box-shadow:none;background:radial-gradient(circle,#3a1a0e 0 1.7px,#080604 2.2px 2.8px,#0000 3px) 0 0/6px 10%}
@@ -64,13 +81,16 @@
 #hud #vm .sm{width:84px;min-width:0;height:92px;padding:6px 0 10px;display:grid;grid-template-rows:54px 1fr;justify-items:center;align-items:center;font:700 14px/14px 'Roboto Condensed',sans-serif}
 #hud #vm .mi{width:58px;height:58px;margin:0}
 #hud #spin{box-shadow:0 0 0 2px #0d0a06,0 0 0 5px #a87c34,0 0 0 6px #3a2609,0 4px 7px 5px #0008}
-@media(max-width:380px){#pD{flex-basis:74px!important}#shots{flex-basis:70px!important}#hud #bot #cal,#hud #bot #bcam{width:60px;min-width:60px}#top:not(.duel) #dT{width:82px}}
-@media(prefers-reduced-motion:reduce){#cash s,#hud #dbar i{transition:none}#shots.al u i{animation:none!important}}
+@media(max-width:380px){#hud #bot #cal,#hud #bot #bcam{width:60px;min-width:60px}}
+@media(prefers-reduced-motion:reduce){#cash s,#hud #dbar i{transition:none}#top:not(.duel) #shots.al,.md.ya,.duel .el.act .av,#score{animation:none!important}}
 /* acostado */
 @media(min-aspect-ratio:23/20) and (max-height:560px){
-#top:not(.duel)>*{grid-column:1/3}
-#top:not(.duel)>#cj{grid-area:1/1/6/3;margin:0}
-#top:not(.duel) #pD{grid-area:1/1;margin:11px 0 0 11px}#top:not(.duel) #shots{grid-area:1/2;margin:11px 11px 0 0}#pD+.pl{grid-area:2/1/3/3;margin:0 11px}
-#top:not(.duel)>#dbar{grid-area:3/1/4/3;margin:1px 13px}#top:not(.duel) #dT{grid-area:4/1/5/3;margin:0 11px;width:auto}#top:not(.duel) #score{grid-area:5/1/6/3;margin:0 11px 11px}
+#hud::before{inset:0 auto 0 0;width:215px;height:auto;background:linear-gradient(90deg,#050705d9,#05070580 70%,#0000)}
+#top:not(.duel){grid-template-columns:52px auto minmax(0,1fr)}#cash{font-size:30px!important}#top:not(.duel) #pD b{font-size:18px}#top:not(.duel) #dT{flex-wrap:wrap;height:auto;gap:0 7px}
+#top:not(.duel) #score{position:static;transform:none;width:auto;grid-column:1/-1;grid-row:6;margin-top:8px}#top:not(.duel) #score.quieto.ver{grid-area:4/1/5/-1;height:auto;padding:2px 6px 0}
+.duel #vs{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}.duel .pj,.duel .pj.el{grid-template:'a m' 24px 'a b' 20px/48px minmax(0,1fr);text-align:left}.duel .pj.el .bl{justify-content:flex-start}.md{left:auto;right:-7px}
+.duel .jg{position:static;max-width:none;text-align:left}.duel #say{height:auto!important}.duel #say .m{position:static;transform:none;margin:8px 0 0!important}
 #hud #bot #cal,#hud #bot #bcam{height:54px}
 }
+/* el globo espera a tener su sitio antes de verse */
+#jfb:not([style*=translate]){visibility:hidden}
